@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Monitor Orders - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-leaf"></i> Admin Panel</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Control</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'marketplace_admin:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_users' %}" class="sidebar-link"><i class="fa-solid fa-users"></i> User Verification</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_categories' %}" class="sidebar-link"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_products' %}" class="sidebar-link"><i class="fa-solid fa-basket-shopping"></i> Monitor Products</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_orders' %}" class="sidebar-link active"><i class="fa-solid fa-list-check"></i> Monitor Orders</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_complaints' %}" class="sidebar-link"><i class="fa-solid fa-headset"></i> Complaints & Feedback</a></li>
+            <li><a href="{% url 'marketplace_admin:reports' %}" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Monitor Orders</h2>
+                <p style="color: var(--text-muted);">View and monitor all transaction orders and shipment activities on the platform.</p>
+            </div>
+        </header>
+
+        <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); margin-top: 2rem;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(0,0,0,0.05); padding-bottom: 0.5rem; color: var(--primary-deep); font-weight: 600;">
+                        <th style="padding: 1rem;">Order ID</th>
+                        <th style="padding: 1rem;">Date</th>
+                        <th style="padding: 1rem;">Customer</th>
+                        <th style="padding: 1rem;">Farmer</th>
+                        <th style="padding: 1rem;">Courier / Agent</th>
+                        <th style="padding: 1rem;">Payment</th>
+                        <th style="padding: 1rem;">Total Price</th>
+                        <th style="padding: 1rem;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.03); vertical-align: middle;">
+                            <td style="padding: 1rem; font-weight: bold; color: var(--primary-deep);">#{{ order.id }}</td>
+                            <td style="padding: 1rem; font-size: 0.9rem; color: var(--text-muted);">{{ order.created_at|date:"M d, Y H:i" }}</td>
+                            <td style="padding: 1rem; font-size: 0.95rem;">
+                                {{ order.customer.username }}<br>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">{{ order.delivery_phone }}</span>
+                            </td>
+                            <td style="padding: 1rem; font-size: 0.95rem;">{{ order.farmer.username }}</td>
+                            <td style="padding: 1rem; font-size: 0.95rem;">
+                                {% if order.delivery_agent %}
+                                    <span style="font-weight: 500; color: var(--primary-mid);">{{ order.delivery_agent.username }}</span>
+                                    {% if order.delivery_accepted == True %}
+                                        <span style="font-size:0.75rem; color: green; display:block;"><i class="fa-solid fa-circle-check"></i> Accepted</span>
+                                    {% elif order.delivery_accepted == False %}
+                                        <span style="font-size:0.75rem; color: red; display:block;"><i class="fa-solid fa-circle-xmark"></i> Rejected</span>
+                                    {% else %}
+                                        <span style="font-size:0.75rem; color: var(--accent-amber); display:block;"><i class="fa-solid fa-clock"></i> Pending Accept</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-style: italic;">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; font-size: 0.9rem;">
+                                <span style="text-transform: uppercase; font-weight: 500;">{{ order.payment_method }}</span><br>
+                                {% if order.payment_status == 'paid' %}
+                                    <span style="color: green; font-size: 0.8rem;"><i class="fa-solid fa-circle-check"></i> Paid</span>
+                                {% else %}
+                                    <span style="color: var(--accent-amber); font-size: 0.8rem;"><i class="fa-solid fa-circle-exclamation"></i> Pending</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; font-weight: 600; color: var(--primary-deep);">${{ order.total_price }}</td>
+                            <td style="padding: 1rem;">
+                                <span class="status-badge" style="
+                                    display: inline-block;
+                                    padding: 0.25rem 0.5rem;
+                                    border-radius: 4px;
+                                    font-size: 0.8rem;
+                                    font-weight: 500;
+                                    text-transform: uppercase;
+                                    {% if order.status == 'delivered' %}
+                                        background: #d4edda; color: #155724;
+                                    {% elif order.status == 'cancelled' %}
+                                        background: #f8d7da; color: #721c24;
+                                    {% elif order.status == 'shipping' %}
+                                        background: #d1ecf1; color: #0c5460;
+                                    {% elif order.status == 'ready' %}
+                                        background: #fff3cd; color: #856404;
+                                    {% else %}
+                                        background: #e2e3e5; color: #383d41;
+                                    {% endif %}
+                                ">{{ order.get_status_display }}</span>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem;">No orders placed yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

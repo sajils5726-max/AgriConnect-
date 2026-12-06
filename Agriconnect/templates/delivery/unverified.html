@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Verification Pending - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 600px; margin: 4rem auto; text-align: center;">
+    <div style="background: white; padding: 3rem; border-radius: var(--radius-md); box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+        <i class="fa-solid fa-truck-loading" style="font-size: 5rem; color: var(--accent-gold); margin-bottom: 2rem;"></i>
+        <h2 style="font-family: var(--font-heading); color: var(--primary-deep); font-size: 2.25rem; margin-bottom: 1rem;">Verification Pending</h2>
+        <p style="color: var(--text-dark); margin-bottom: 2rem; font-size: 1.05rem; line-height: 1.6;">
+            Thank you for registering as a Delivery Agent with Agri Connect! Your account is currently under review by our administration team. 
+        </p>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem;">
+            Once verified, you will receive full access to pick up crops from farmers and deliver them to customers, earning a commission on every delivery.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{% url 'guest:home' %}" class="btn btn-secondary"><i class="fa-solid fa-house"></i> Return Home</a>
+            <a href="{% url 'user:logout' %}" class="btn btn-danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

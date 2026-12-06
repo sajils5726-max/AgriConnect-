@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Courier Dashboard - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-truck-fast"></i> Courier Portal</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Logistics</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'delivery:dashboard' %}" class="sidebar-link active"><i class="fa-solid fa-truck-ramp-box"></i> Active Deliveries</a></li>
+            <li><a href="{% url 'delivery:reports' %}" class="sidebar-link"><i class="fa-solid fa-file-invoice-dollar"></i> Earning Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Courier Active Shipments</h2>
+                <p style="color: var(--text-muted);">Manage order collections from farms and door-to-door deliveries.</p>
+            </div>
+        </header>
+        
+        <!-- Delivery Requests Section -->
+        <h3 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1.5rem; border-bottom: 2px solid rgba(45, 106, 79, 0.1); padding-bottom: 0.5rem;">
+            <i class="fa-solid fa-bell"></i> Assigned Delivery Requests ({{ delivery_requests|length }})
+        </h3>
+        
+        <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 3rem;">
+            {% for request in delivery_requests %}
+                <div style="background: white; border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); display: flex; justify-content: space-between; align-items: center; gap: 2rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 700; color: var(--primary-deep); font-size: 1.15rem;">Order #{{ request.id }}</span>
+                            <span style="font-size: 0.85rem; background: var(--primary-pale); color: var(--primary-mid); padding: 0.2rem 0.5rem; border-radius: 4px;">Value: ${{ request.total_price }}</span>
+                        </div>
+                        <p style="margin: 0 0 0.25rem 0; font-size: 0.95rem;">
+                            <strong>Pickup Farm:</strong> {{ request.farmer.username }} ({{ request.farmer.address|default:"No Address" }})
+                        </p>
+                        <p style="margin: 0; font-size: 0.95rem;">
+                            <strong>Delivery Address:</strong> {{ request.delivery_name }} - {{ request.delivery_address }}
+                        </p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 0.75rem; flex-shrink: 0;">
+                        <a href="{% url 'delivery:accept_delivery' request.id %}" class="btn btn-primary" style="padding: 0.6rem 1.25rem;">
+                            <i class="fa-solid fa-check"></i> Accept Request
+                        </a>
+                        <a href="{% url 'delivery:reject_delivery' request.id %}" class="btn btn-danger" style="padding: 0.6rem 1.25rem;" onclick="return confirm('Are you sure you want to reject this request?');">
+                            <i class="fa-solid fa-xmark"></i> Reject
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <p style="color: var(--text-muted); font-style: italic; margin: 0; padding: 1rem; background: rgba(0,0,0,0.02); border-radius: var(--radius-sm); text-align: center;">
+                    No new delivery requests assigned.
+                </p>
+            {% endfor %}
+        </div>
+
+        <h3 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid rgba(45, 106, 79, 0.1); padding-bottom: 0.5rem;">
+            <i class="fa-solid fa-truck-fast"></i> Active Shipments ({{ active_deliveries|length }})
+        </h3>
+
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            {% for order in active_deliveries %}
+                <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.08); display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+                    
+                    <!-- Left Column: Route details -->
+                    <div>
+                        <div style="margin-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 0.75rem;">
+                            <span style="font-size: 1.25rem; font-weight: 700; color: var(--primary-deep);">Order #{{ order.id }}</span>
+                            <span class="badge {% if order.status == 'ready' %}badge-warning{% else %}badge-info{% endif %}" style="margin-left: 1rem; text-transform: uppercase; font-size: 0.75rem;">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                        
+                        <!-- Route Steps -->
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem; position: relative; padding-left: 2rem;">
+                            <!-- Vertical connector line -->
+                            <div style="position: absolute; top: 10px; left: 9px; width: 2px; height: 75%; background: var(--primary-light); z-index: 1;"></div>
+                            
+                            <!-- Pickup Farm -->
+                            <div style="position: relative; z-index: 2;">
+                                <div style="position: absolute; left: -26px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--primary-mid); border: 3px solid var(--primary-pale);"></div>
+                                <h5 style="color: var(--primary-deep); margin-bottom: 0.25rem;"><i class="fa-solid fa-wheat-awn"></i> 1. Pick Up Crop (Farm)</h5>
+                                <p style="font-size: 0.9rem; margin-bottom: 0.15rem;"><strong>Farmer Name:</strong> {{ order.farmer.username }}</p>
+                                <p style="font-size: 0.9rem; margin-bottom: 0.15rem;"><strong>Farmer Phone:</strong> {{ order.farmer.phone|default:"No phone" }}</p>
+                                <p style="font-size: 0.9rem;"><strong>Farm Address:</strong> {{ order.farmer.address }}</p>
+                            </div>
+                            
+                            <!-- Dropoff Destination -->
+                            <div style="position: relative; z-index: 2;">
+                                <div style="position: absolute; left: -26px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-gold); border: 3px solid var(--bg-cream);"></div>
+                                <h5 style="color: var(--primary-deep); margin-bottom: 0.25rem;"><i class="fa-solid fa-house-chimney"></i> 2. Drop Off Produce (Customer)</h5>
+                                <p style="font-size: 0.9rem; margin-bottom: 0.15rem;"><strong>Customer Name:</strong> {{ order.delivery_name }}</p>
+                                <p style="font-size: 0.9rem; margin-bottom: 0.15rem;"><strong>Customer Phone:</strong> {{ order.delivery_phone }}</p>
+                                <p style="font-size: 0.9rem;"><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column: Verification & Status Actions -->
+                    <div style="background-color: #fafdfa; border-radius: var(--radius-sm); padding: 2rem; border: 1px solid rgba(45, 106, 79, 0.05); display: flex; flex-direction: column; justify-content: center; gap: 1.5rem;">
+                        <div>
+                            <h4 style="color: var(--primary-deep); margin-bottom: 0.5rem;">Logistics Details</h4>
+                            <p style="font-size: 0.95rem; margin-bottom: 0.25rem;"><strong>Total Weight / Items:</strong></p>
+                            <ul style="font-size: 0.9rem; padding-left: 1.25rem; color: var(--text-muted); margin-bottom: 1rem;">
+                                {% for item in order.items.all %}
+                                    <li>{{ item.product_name }} x {{ item.quantity }}</li>
+                                {% endfor %}
+                            </ul>
+                            <p style="font-size: 0.95rem;"><strong>Total Order Value:</strong> ${{ order.total_price }}</p>
+                            <p style="font-size: 0.95rem;">
+                                <strong>Payment Code:</strong> 
+                                <span class="badge" style="background-color: var(--primary-pale); color: var(--primary-deep);">
+                                    {{ order.get_payment_method_display }}
+                                </span>
+                                ({% if order.payment_status == 'paid' %}<span style="color:green; font-weight:600;">Paid</span>{% else %}<span style="color:var(--accent-amber); font-weight:600;">Collect ${{ order.total_price }} (COD)</span>{% endif %})
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <form method="POST" style="margin: 0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="order_id" value="{{ order.id }}">
+                                
+                                {% if order.status == 'ready' %}
+                                    <input type="hidden" name="action" value="pickup">
+                                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">
+                                        <i class="fa-solid fa-truck-ramp-box"></i> Confirm Pick Up From Farm
+                                    </button>
+                                {% elif order.status == 'shipping' %}
+                                    <input type="hidden" name="action" value="complete">
+                                    <div class="form-group" style="margin-bottom: 1rem;">
+                                        <label class="form-label" for="verification_code_{{ order.id }}" style="font-size: 0.85rem; text-transform: uppercase;">Customer Verification Code</label>
+                                        <input type="text" id="verification_code_{{ order.id }}" name="verification_code" class="form-control" placeholder="Ask customer for 6-digit code" required style="text-align: center; font-size: 1.2rem; letter-spacing: 2px; font-weight: 700; max-width: 250px; margin: 0 auto;">
+                                    </div>
+                                    <button type="submit" class="btn btn-accent" style="width: 100%; padding: 0.85rem;">
+                                        <i class="fa-solid fa-circle-check"></i> Complete & Verify Delivery
+                                    </button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                    
+                </div>
+            {% empty %}
+                <div style="text-align: center; color: var(--text-muted); padding: 5rem 2rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+                    <i class="fa-solid fa-road-barrier" style="font-size: 5rem; margin-bottom: 2rem; color: rgba(45, 106, 79, 0.1);"></i>
+                    <h3 style="color: var(--primary-deep); font-weight: 700; margin-bottom: 0.5rem; font-family: var(--font-heading); font-size: 1.75rem;">No Active Deliveries</h3>
+                    <p>You have not been assigned any shipments. Once the Administrator assigns orders, they will appear here.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

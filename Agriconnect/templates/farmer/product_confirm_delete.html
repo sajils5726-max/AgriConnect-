@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Crop - Farmer Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-tractor"></i> Farmer Portal</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Direct Farm to Market</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'farmer:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="{% url 'farmer:products' %}" class="sidebar-link active"><i class="fa-solid fa-wheat-awn"></i> My Products</a></li>
+            <li><a href="{% url 'farmer:inventory' %}" class="sidebar-link"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a></li>
+            <li><a href="{% url 'farmer:orders' %}" class="sidebar-link"><i class="fa-solid fa-cart-flatbed-suitcases"></i> Orders</a></li>
+            <li><a href="{% url 'farmer:queries' %}" class="sidebar-link"><i class="fa-solid fa-message"></i> Queries</a></li>
+            <li><a href="{% url 'farmer:sales_history' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Sales History</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main" style="display: flex; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: var(--radius-md); padding: 3rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); text-align: center; max-width: 500px;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size: 4rem; color: #ef4444; margin-bottom: 1.5rem;"></i>
+            <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.75rem; margin-bottom: 1rem;">Confirm Crop Deletion</h2>
+            <p style="color: var(--text-dark); margin-bottom: 2rem; font-size: 1.05rem;">
+                Are you sure you want to permanently delete <strong>{{ product.name }}</strong> from your marketplace listing? This action cannot be undone.
+            </p>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <a href="{% url 'farmer:products' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+                    <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Yes, Delete</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}

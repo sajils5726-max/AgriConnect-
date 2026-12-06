@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 900px; margin: 0 auto;">
+    <h2 class="section-title"><i class="fa-solid fa-user-gear" style="color: var(--primary-mid);"></i> Profile Settings</h2>
+    <p class="section-desc" style="margin-bottom: 3rem;">View your current role permissions and update your contact or delivery information.</p>
+    
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 3rem; align-items: start;">
+        
+        <!-- Left Column: User details card -->
+        <div style="background: var(--text-light); border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); text-align: center; border: 1px solid rgba(45, 106, 79, 0.05);">
+            <div style="position: relative; width: 120px; height: 120px; margin: 0 auto 1.5rem;">
+                {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" alt="Profile" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-mid);">
+                {% else %}
+                    <div style="width: 120px; height: 120px; border-radius: 50%; background-color: var(--primary-pale); color: var(--primary-mid); display: flex; align-items: center; justify-content: center; font-size: 3rem; border: 3px solid var(--primary-mid);">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <h3 style="color: var(--primary-deep); font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem;">{{ user.username }}</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">{{ user.email }}</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid rgba(45, 106, 79, 0.1); padding-top: 1.5rem;">
+                <div>
+                    <span class="badge" style="background-color: var(--primary-pale); color: var(--primary-deep); text-transform: uppercase; font-size: 0.75rem;">
+                        {{ user.get_role_display }}
+                    </span>
+                </div>
+                <div>
+                    {% if user.role != 'customer' and user.role != 'admin' %}
+                        {% if user.is_verified %}
+                            <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Account Verified</span>
+                        {% else %}
+                            <span class="badge badge-warning"><i class="fa-solid fa-triangle-exclamation"></i> Verification Pending</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Verified Account</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column: Profile Edit Form -->
+        <div style="background: var(--text-light); border-radius: var(--radius-md); padding: 2.5rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+            <h3 style="color: var(--primary-deep); margin-bottom: 2rem; border-bottom: 1px solid rgba(45, 106, 79, 0.1); padding-bottom: 0.5rem;">
+                <i class="fa-solid fa-pen-to-square"></i> Edit Details
+            </h3>
+            
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label class="form-label" for="username_readonly">Username</label>
+                    <input type="text" id="username_readonly" class="form-control" value="{{ user.username }}" readonly style="background-color: #f1f5f1; cursor: not-allowed; color: var(--text-muted);">
+                    <small style="color: var(--text-muted); font-size: 0.8rem;">Username cannot be changed.</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone Number</label>
+                    <input type="text" id="phone" name="phone" class="form-control" value="{{ user.phone|default:'' }}" placeholder="Add phone number">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="address">Delivery / Pickup Address</label>
+                    <textarea id="address" name="address" class="form-control" rows="3" placeholder="Add street address">{{ user.address|default:'' }}</textarea>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label class="form-label" for="profile_picture">Change Profile Picture</label>
+                    <input type="file" id="profile_picture" name="profile_picture" class="form-control" accept="image/*">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="padding: 0.85rem 2rem;">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </form>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

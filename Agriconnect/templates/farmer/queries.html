@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Queries - Farmer Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-tractor"></i> Farmer Portal</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Direct Farm to Market</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'farmer:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="{% url 'farmer:products' %}" class="sidebar-link"><i class="fa-solid fa-wheat-awn"></i> My Products</a></li>
+            <li><a href="{% url 'farmer:inventory' %}" class="sidebar-link"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a></li>
+            <li><a href="{% url 'farmer:orders' %}" class="sidebar-link"><i class="fa-solid fa-cart-flatbed-suitcases"></i> Orders</a></li>
+            <li><a href="{% url 'farmer:queries' %}" class="sidebar-link active"><i class="fa-solid fa-message"></i> Queries</a></li>
+            <li><a href="{% url 'farmer:sales_history' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Sales History</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Customer Queries Inbox</h2>
+                <p style="color: var(--text-muted);">Answer questions regarding crop specifics, packaging, or custom quantities.</p>
+            </div>
+        </header>
+        
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% for query in queries %}
+                <div style="background: white; border-radius: var(--radius-md); padding: 1.5rem 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; align-items: center;">
+                        <span style="font-weight: 700; color: var(--primary-deep); font-size: 1.1rem;">
+                            <i class="fa-regular fa-circle-user"></i> {{ query.sender.username }}
+                        </span>
+                        <span style="color: var(--text-muted); font-size: 0.85rem;">
+                            {{ query.created_at|date:"M d, Y H:i" }}
+                        </span>
+                    </div>
+                    
+                    {% if query.product %}
+                        <div style="background-color: var(--primary-pale); border-radius: var(--radius-sm); padding: 0.5rem 1rem; margin-bottom: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--primary-deep);">
+                            <i class="fa-solid fa-leaf"></i> Regarding Product: <strong>{{ query.product.name }}</strong>
+                        </div>
+                    {% endif %}
+                    
+                    <p style="color: var(--text-dark); font-size: 1.05rem; background: #fdfdfd; padding: 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--primary-light); margin-bottom: 1.5rem;">
+                        {{ query.message }}
+                    </p>
+                    
+                    <!-- Quick Reply Section -->
+                    <div style="border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1.5rem;">
+                        <form method="POST" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="parent_message_id" value="{{ query.id }}">
+                            <div class="form-group" style="margin-bottom: 1rem;">
+                                <textarea name="reply_text" rows="2" class="form-control" placeholder="Write your response to {{ query.sender.username }}..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">
+                                <i class="fa-regular fa-paper-plane"></i> Send Reply
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% empty %}
+                <div style="text-align: center; color: var(--text-muted); padding: 4rem 2rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft);">
+                    <i class="fa-regular fa-comments" style="font-size: 4rem; margin-bottom: 1.5rem; color: rgba(45, 106, 79, 0.1);"></i>
+                    <h3 style="color: var(--primary-deep); font-weight: 700; margin-bottom: 0.5rem;">Inbox is Empty</h3>
+                    <p>When buyers submit queries regarding your crops, they will show up here.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

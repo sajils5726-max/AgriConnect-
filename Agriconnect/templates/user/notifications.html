@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}My Notifications - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 800px; margin: 0 auto; min-height: 60vh;">
+    <h2 class="section-title"><i class="fa-solid fa-bell" style="color: var(--primary-mid);"></i> Notification Center</h2>
+    <p class="section-desc">Keep track of order updates, delivery updates, and platform alerts.</p>
+    
+    <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 1rem;">
+            <h3 style="color: var(--primary-deep); margin: 0; font-size: 1.25rem;">Recent Updates</h3>
+            <span style="font-size: 0.9rem; color: var(--text-muted);">Automatically marked as read</span>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for notification in notifications %}
+                <div style="padding: 1.25rem; border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; 
+                    {% if not notification.is_read %}
+                        background: var(--primary-pale); border-left: 4px solid var(--primary-light);
+                    {% else %}
+                        background: var(--bg-cream); border-left: 4px solid var(--text-muted);
+                    {% endif %}
+                    transition: var(--transition-smooth);
+                ">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span style="font-size: 1.25rem; 
+                            {% if not notification.is_read %}
+                                color: var(--primary-mid);
+                            {% else %}
+                                color: var(--text-muted);
+                            {% endif %}
+                        ">
+                            <i class="fa-solid fa-circle-info"></i>
+                        </span>
+                        <div>
+                            <p style="margin: 0; font-size: 1rem; color: var(--text-dark); font-weight: {% if not notification.is_read %}600{% else %}400{% endif %};">
+                                {{ notification.message }}
+                            </p>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">{{ notification.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                    <i class="fa-regular fa-bell-slash" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                    <p style="margin: 0; font-size: 1.05rem;">You have no notifications yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

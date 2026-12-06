@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Reviews - Farmer Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-tractor"></i> Farmer Portal</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Direct Farm to Market</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'farmer:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="{% url 'farmer:products' %}" class="sidebar-link"><i class="fa-solid fa-wheat-awn"></i> My Products</a></li>
+            <li><a href="{% url 'farmer:inventory' %}" class="sidebar-link"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a></li>
+            <li><a href="{% url 'farmer:orders' %}" class="sidebar-link"><i class="fa-solid fa-cart-flatbed-suitcases"></i> Orders</a></li>
+            <li><a href="{% url 'farmer:queries' %}" class="sidebar-link"><i class="fa-solid fa-message"></i> Queries</a></li>
+            <li><a href="{% url 'farmer:sales_history' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Sales History</a></li>
+            <li><a href="{% url 'farmer:reviews' %}" class="sidebar-link active"><i class="fa-solid fa-star"></i> Customer Reviews</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Customer Reviews</h2>
+                <p style="color: var(--text-muted);">See reviews and ratings posted by buyers for your produce.</p>
+            </div>
+            <div style="background: white; padding: 1rem 1.5rem; border-radius: var(--radius-md); text-align: center; border: 1px solid rgba(45, 106, 79, 0.1); box-shadow: var(--shadow-soft);">
+                <p style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Average Rating</p>
+                <h3 style="font-size: 2.2rem; color: var(--primary-mid); font-family: var(--font-heading); margin: 0.25rem 0;">
+                    {{ avg_rating }} <span style="font-size: 1.2rem; color: var(--accent-gold);"><i class="fa-solid fa-star"></i></span>
+                </h3>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">From {{ reviews_count }} reviews</p>
+            </div>
+        </header>
+
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% for review in reviews %}
+                <div style="background: white; border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); display: flex; gap: 1.5rem;">
+                    <div style="flex-shrink: 0;">
+                        {% if review.customer.profile_picture %}
+                            <img src="{{ review.customer.profile_picture.url }}" alt="{{ review.customer.username }}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;">
+                        {% else %}
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--primary-pale); color: var(--primary-mid); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">
+                                {{ review.customer.username|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                            <div>
+                                <h4 style="color: var(--primary-deep); margin: 0; font-size: 1.1rem;">{{ review.customer.username }}</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-muted);">
+                                    Reviewed product: <strong style="color: var(--primary-mid);">{{ review.product.name }}</strong>
+                                </p>
+                            </div>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">{{ review.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        
+                        <!-- Star Rating display -->
+                        <div style="color: var(--accent-gold); margin-bottom: 0.75rem; font-size: 0.9rem;">
+                            {% for i in "12345" %}
+                                {% if review.rating >= forloop.counter %}
+                                    <i class="fa-solid fa-star"></i>
+                                {% else %}
+                                    <i class="fa-regular fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span style="color: var(--text-dark); margin-left: 0.5rem; font-weight: 500; font-size: 0.95rem;">({{ review.rating }}/5)</span>
+                        </div>
+                        
+                        <p style="color: var(--text-dark); font-size: 0.95rem; line-height: 1.5; background: var(--bg-cream); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--primary-light);">
+                            "{{ review.comment }}"
+                        </p>
+                    </div>
+                </div>
+            {% empty %}
+                <div style="background: white; border-radius: var(--radius-md); padding: 3rem; text-align: center; border: 1px solid rgba(45, 106, 79, 0.05); box-shadow: var(--shadow-soft);">
+                    <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 0;">No reviews received for your products yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

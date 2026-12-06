@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Orders - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 1000px; margin: 0 auto;">
+    <h2 class="section-title"><i class="fa-solid fa-map-location-dot" style="color: var(--primary-mid);"></i> Track Your Crop Orders</h2>
+    <p class="section-desc" style="margin-bottom: 3rem;">View order dispatch status, shipment progress, and delivery verification codes.</p>
+    
+    <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+        {% for order in orders %}
+            <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.08);">
+                
+                <!-- Order Top Row -->
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(45, 106, 79, 0.08); padding-bottom: 1.25rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <span style="font-size: 1.2rem; font-weight: 700; color: var(--primary-deep); margin-right: 1rem;">Order #{{ order.id }}</span>
+                        <span style="color: var(--text-muted); font-size: 0.9rem;">Placed on {{ order.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    <div>
+                        {% if order.status == 'pending' %}
+                            <span class="badge badge-warning" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">Awaiting Farmer Acceptance</span>
+                        {% elif order.status == 'accepted' %}
+                            <span class="badge badge-info" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">Farmer Preparing Crop</span>
+                        {% elif order.status == 'ready' %}
+                            <span class="badge badge-info" style="font-size: 0.85rem; padding: 0.35rem 0.85rem; background-color:#d1ecf1; color:#0c5460;">Ready for Pickup</span>
+                        {% elif order.status == 'shipping' %}
+                            <span class="badge badge-info" style="font-size: 0.85rem; padding: 0.35rem 0.85rem; background-color:#cce5ff; color:#004085;">Out for Delivery</span>
+                        {% elif order.status == 'delivered' %}
+                            <span class="badge badge-success" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">Delivered</span>
+                        {% else %}
+                            <span class="badge badge-danger" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">Cancelled</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Timeline status bar -->
+                {% if order.status != 'cancelled' %}
+                <div style="display: flex; justify-content: space-between; align-items: center; position: relative; margin: 2rem 1rem 3rem; padding-bottom: 1rem;">
+                    <!-- Connection line -->
+                    <div style="position: absolute; top: 15px; left: 5%; width: 90%; height: 4px; background-color: #e2e8f0; z-index: 1;"></div>
+                    
+                    <!-- Connection progress line -->
+                    <div style="position: absolute; top: 15px; left: 5%; width: {% if order.status == 'pending' %}0%{% elif order.status == 'accepted' %}25%{% elif order.status == 'ready' %}50%{% elif order.status == 'shipping' %}75%{% else %}100%{% endif %}; height: 4px; background-color: var(--primary-mid); z-index: 2; transition: var(--transition-smooth);"></div>
+                    
+                    <!-- Nodes -->
+                    <div style="z-index: 3; text-align: center;">
+                        <div style="width: 34px; height: 34px; border-radius: 50%; background: {% if order.status != 'cancelled' %}var(--primary-mid){% else %}#e2e8f0{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 0.9rem;"><i class="fa-solid fa-circle-check"></i></div>
+                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--primary-deep);">Placed</span>
+                    </div>
+                    
+                    <div style="z-index: 3; text-align: center;">
+                        <div style="width: 34px; height: 34px; border-radius: 50%; background: {% if order.status in 'accepted,ready,shipping,delivered' %}var(--primary-mid){% else %}#e2e8f0{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 0.9rem;"><i class="fa-solid fa-wheat-awn"></i></div>
+                        <span style="font-size: 0.8rem; font-weight: 600; color: {% if order.status in 'accepted,ready,shipping,delivered' %}var(--primary-deep){% else %}var(--text-muted){% endif %};">Accepted</span>
+                    </div>
+                    
+                    <div style="z-index: 3; text-align: center;">
+                        <div style="width: 34px; height: 34px; border-radius: 50%; background: {% if order.status in 'ready,shipping,delivered' %}var(--primary-mid){% else %}#e2e8f0{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 0.9rem;"><i class="fa-solid fa-box-archive"></i></div>
+                        <span style="font-size: 0.8rem; font-weight: 600; color: {% if order.status in 'ready,shipping,delivered' %}var(--primary-deep){% else %}var(--text-muted){% endif %};">Prepared</span>
+                    </div>
+                    
+                    <div style="z-index: 3; text-align: center;">
+                        <div style="width: 34px; height: 34px; border-radius: 50%; background: {% if order.status in 'shipping,delivered' %}var(--primary-mid){% else %}#e2e8f0{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 0.9rem;"><i class="fa-solid fa-truck-fast"></i></div>
+                        <span style="font-size: 0.8rem; font-weight: 600; color: {% if order.status in 'shipping,delivered' %}var(--primary-deep){% else %}var(--text-muted){% endif %};">On Way</span>
+                    </div>
+                    
+                    <div style="z-index: 3; text-align: center;">
+                        <div style="width: 34px; height: 34px; border-radius: 50%; background: {% if order.status == 'delivered' %}var(--primary-mid){% else %}#e2e8f0{% endif %}; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 0.9rem;"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                        <span style="font-size: 0.8rem; font-weight: 600; color: {% if order.status == 'delivered' %}var(--primary-deep){% else %}var(--text-muted){% endif %};">Delivered</span>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Order info blocks -->
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem;">
+                    
+                    <!-- Left: Items list -->
+                    <div>
+                        <h4 style="color: var(--primary-deep); margin-bottom: 0.75rem;"><i class="fa-solid fa-clipboard-list"></i> Order Items</h4>
+                        <ul style="list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 0.5rem;">
+                            {% for item in order.items.all %}
+                                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.03); padding-bottom: 0.5rem;">
+                                    <span><strong>{{ item.product_name }}</strong> (x{{ item.quantity }})</span>
+                                    <span style="color: var(--primary-mid); font-weight: 600;">${{ item.total_price }}</span>
+                                </li>
+                            {% endfor %}
+                            <li style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem; color: var(--primary-deep); padding-top: 0.5rem;">
+                                <span>Grand Total:</span>
+                                <span>${{ order.total_price }}</span>
+                            </li>
+                        </ul>
+                        
+                        <!-- Review Form if Delivered -->
+                        {% if order.status == 'delivered' %}
+                            <div style="margin-top: 2rem; background: #fafdfa; padding: 1.5rem; border-radius: var(--radius-sm); border: 1px dashed var(--primary-light);">
+                                <h5 style="color: var(--primary-deep); margin-bottom: 0.5rem;"><i class="fa-regular fa-star-half-stroke"></i> Write a Product Review</h5>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Rate crops and share details on quality with other buyers.</p>
+                                
+                                {% for item in order.items.all %}
+                                    {% if item.product %}
+                                    <form action="{% url 'coustomer:add_review' item.product.id %}" method="POST" style="margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.03); padding-bottom: 1rem; margin-top: 0.5rem;">
+                                        {% csrf_token %}
+                                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                                            <span style="font-weight:600; font-size: 0.9rem;">{{ item.product_name }}</span>
+                                            <select name="rating" class="form-control" style="width: auto; padding: 0.25rem 0.5rem;" required>
+                                                <option value="5">5 Stars</option>
+                                                <option value="4">4 Stars</option>
+                                                <option value="3">3 Stars</option>
+                                                <option value="2">2 Stars</option>
+                                                <option value="1">1 Star</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="display: flex; gap: 0.5rem;">
+                                            <input type="text" name="comment" class="form-control" placeholder="Write feedback..." required style="padding: 0.4rem 0.75rem;">
+                                            <button type="submit" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">Submit</button>
+                                        </div>
+                                    </form>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Right: Info / Action block -->
+                    <div style="background-color: #fafdfa; border-radius: var(--radius-sm); padding: 1.5rem; border: 1px solid rgba(45, 106, 79, 0.05); font-size: 0.95rem;">
+                        <h4 style="color: var(--primary-deep); margin-bottom: 0.75rem;"><i class="fa-solid fa-id-card"></i> Order Details</h4>
+                        <p style="margin-bottom: 0.5rem;"><strong>Farmer:</strong> <a href="{% url 'guest:farmer_detail' order.farmer.id %}" style="color:var(--primary-mid); font-weight:600;">{{ order.farmer.username }}</a></p>
+                        <p style="margin-bottom: 0.5rem;"><strong>Payment Method:</strong> {{ order.get_payment_method_display }}</p>
+                        <p style="margin-bottom: 1rem;"><strong>Payment Status:</strong> 
+                            {% if order.payment_status == 'paid' %}
+                                <span style="color:green; font-weight:700;">Paid</span>
+                            {% else %}
+                                <span style="color:var(--accent-amber); font-weight:700;">Unpaid (COD)</span>
+                            {% endif %}
+                        </p>
+                        
+                        <!-- Delivery verification code -->
+                        {% if order.status == 'shipping' or order.status == 'ready' %}
+                            <div style="background: #fff3cd; color: #856404; padding: 1rem; border-radius: var(--radius-sm); border-left: 5px solid #ffc107; margin-bottom: 1.5rem;">
+                                <strong style="display:block; font-size:0.85rem; text-transform:uppercase;">Delivery Code</strong>
+                                <span style="font-size: 1.5rem; font-weight: 800; letter-spacing: 2px;">{{ order.delivery_code }}</span>
+                                <small style="display:block; font-size: 0.75rem; margin-top:0.25rem;">Provide this code to the courier to confirm product delivery.</small>
+                            </div>
+                        {% endif %}
+                        
+                        {% if order.delivery_agent %}
+                            <p style="margin-bottom: 1rem;"><i class="fa-solid fa-truck"></i> <strong>Courier:</strong> {{ order.delivery_agent.username }} ({{ order.delivery_agent.phone|default:"No phone" }})</p>
+                        {% endif %}
+                        
+                        {% if order.status == 'pending' %}
+                            <a href="{% url 'coustomer:order_cancel' order.id %}" class="btn btn-danger" style="width: 100%; padding: 0.6rem; text-align: center;"><i class="fa-solid fa-ban"></i> Cancel Order</a>
+                        {% endif %}
+                    </div>
+                    
+                </div>
+            </div>
+        {% empty %}
+            <div style="text-align: center; color: var(--text-muted); padding: 5rem 2rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+                <i class="fa-solid fa-truck-ramp-box" style="font-size: 5rem; margin-bottom: 2rem; color: rgba(45, 106, 79, 0.1);"></i>
+                <h3 style="color: var(--primary-deep); font-weight: 700; margin-bottom: 0.5rem; font-family: var(--font-heading); font-size: 1.75rem;">No Orders Placed</h3>
+                <p style="margin-bottom: 2rem;">You haven't placed any crop orders yet.</p>
+                <a href="{% url 'guest:browse' %}" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Shop Crops</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

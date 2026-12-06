@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agri Connect - Direct Farmer Marketplace{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<header class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">Fresh Produce, <span>Direct From Farms</span></h1>
+        <p class="hero-subtitle">Agri Connect removes the middleman, offering farmers fair payment and connecting buyers with fresh, competitively priced crops.</p>
+        <div class="hero-cta">
+            <a href="{% url 'guest:browse' %}" class="btn btn-accent"><i class="fa-solid fa-basket-shopping"></i> Shop Fresh Produce</a>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'user:register' %}" class="btn btn-secondary" style="border-color: white; color: white;"><i class="fa-solid fa-user-plus"></i> Join as Farmer</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<!-- How It Works Section -->
+<section class="section" id="how-it-works" style="background-color: white;">
+    <div class="section-header">
+        <h2 class="section-title">How Agri Connect Works</h2>
+        <p class="section-desc">Connecting local crop harvests directly to kitchens, retailers, and warehouses in three simple steps.</p>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 3rem; text-align: center; margin-top: 2rem;">
+        <div>
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary-pale); color: var(--primary-mid); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem; font-weight: 700;">1</div>
+            <h3 style="color: var(--primary-deep); margin-bottom: 0.5rem; font-weight: 700;">Farmers List Crops</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Verified farmers upload their fresh harvest quantities, wholesale/retail prices, and units directly onto their dashboard.</p>
+        </div>
+        
+        <div>
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary-pale); color: var(--primary-mid); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem; font-weight: 700;">2</div>
+            <h3 style="color: var(--primary-deep); margin-bottom: 0.5rem; font-weight: 700;">Buyers Place Orders</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Consumers, retailers, and wholesalers browse catalogs, filter by category or farmer, and complete secure simulated checkouts.</p>
+        </div>
+        
+        <div>
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary-pale); color: var(--primary-mid); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem; font-weight: 700;">3</div>
+            <h3 style="color: var(--primary-deep); margin-bottom: 0.5rem; font-weight: 700;">Direct Delivery</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Once accepted by the farmer, local delivery agents ship orders straight to the buyer's doorstep with verification codes.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="section-desc">Browse local farm produce by categories verified by our system admin.</p>
+    </div>
+    
+    <div class="grid-categories">
+        {% for cat in categories %}
+            <div class="category-card">
+                <div class="category-icon">
+                    {% if cat.name == 'Vegetables' %}<i class="fa-solid fa-carrot"></i>
+                    {% elif cat.name == 'Fruits' %}<i class="fa-solid fa-apple-whole"></i>
+                    {% elif cat.name == 'Grains' %}<i class="fa-solid fa-wheat-awn"></i>
+                    {% elif cat.name == 'Pulses' %}<i class="fa-solid fa-seedling"></i>
+                    {% else %}<i class="fa-solid fa-leaf"></i>{% endif %}
+                </div>
+                <h3 class="category-name">{{ cat.name }}</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">{{ cat.description|truncatewords:10 }}</p>
+                <a href="{% url 'guest:browse' %}?category={{ cat.id }}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-arrow-right"></i> View Crop</a>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 2rem;">
+                <i class="fa-solid fa-tags" style="font-size: 3rem; margin-bottom: 1rem; color: rgba(45, 106, 79, 0.2);"></i>
+                <p>No categories have been created by the Admin yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="section" style="background-color: white;">
+    <div class="section-header">
+        <h2 class="section-title">Fresh Produce Highlights</h2>
+        <p class="section-desc">Handpicked fresh crop listings direct from our verified farming partners.</p>
+    </div>
+    
+    <div class="grid-products">
+        {% for prod in featured_products %}
+            <div class="product-card">
+                <span class="product-badge">{{ prod.category.name }}</span>
+                {% if prod.image %}
+                    <img src="{{ prod.image.url }}" alt="{{ prod.name }}" class="product-img">
+                {% else %}
+                    <div style="height: 200px; background-color: var(--primary-pale); display: flex; align-items: center; justify-content: center; color: var(--primary-mid); font-size: 3rem;">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                {% endif %}
+                
+                <div class="product-body">
+                    <span class="product-farmer">
+                        <i class="fa-solid fa-circle-user"></i> Farmer: <a href="{% url 'guest:farmer_detail' prod.farmer.id %}" style="color: var(--primary-mid); font-weight: 600;">{{ prod.farmer.username }}</a>
+                    </span>
+                    <h3 class="product-title">{{ prod.name }}</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; flex-grow: 1;">{{ prod.description|truncatewords:15 }}</p>
+                    
+                    <div class="product-price-row">
+                        <div class="product-price">${{ prod.price }} <span>/ {{ prod.unit }}</span></div>
+                        {% if user.role == 'customer' %}
+                            <form action="{% url 'coustomer:add_to_cart' prod.id %}" method="POST" style="margin:0;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-cart-plus"></i> Add
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'user:login' %}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                                <i class="fa-solid fa-cart-plus"></i> Buy
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 2rem;">
+                <i class="fa-solid fa-wheat-awn" style="font-size: 3rem; margin-bottom: 1rem; color: rgba(45, 106, 79, 0.2);"></i>
+                <p>No agricultural products listed yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Feedback / Complaints / About -->
+<section id="about" class="section">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;">
+        <div>
+            <h2 class="section-title" style="text-align: left; margin-bottom: 1rem;">Direct Trading. Fair Prices. Empowered Communities.</h2>
+            <p style="color: var(--text-dark); margin-bottom: 1.5rem;">Agri Connect was founded on the belief that farmers are the backbone of society and deserve to reap the maximum rewards of their hard labor. By creating a direct online link, we empower local agriculture and bring healthy, affordable food to local tables.</p>
+            <div style="display: flex; gap: 2rem;">
+                <div>
+                    <h4 style="font-size: 2rem; color: var(--primary-mid); font-weight: 800;">100%</h4>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Direct Trading</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 2rem; color: var(--primary-mid); font-weight: 800;">Zero</h4>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Middleman Commission</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 2rem; color: var(--primary-mid); font-weight: 800;">Fast</h4>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Delivery Dispatch</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Guest Feedback Form -->
+        <div style="background-color: white; padding: 2.5rem; border-radius: var(--radius-md); box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+            <h3 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.75rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-message"></i> Submit Feedback</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Help us improve Agri Connect. Tell us about your experience or ask a question.</p>
+            
+            <form method="POST">
+                {% csrf_token %}
+                {% if not user.is_authenticated %}
+                    <div class="form-group">
+                        <label class="form-label" for="name">Name</label>
+                        <input type="text" id="name" name="name" class="form-control" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="Your Email" required>
+                    </div>
+                {% endif %}
+                <div class="form-group">
+                    <label class="form-label" for="message">Message</label>
+                    <textarea id="message" name="message" class="form-control" rows="4" placeholder="Type your message here..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fa-regular fa-paper-plane"></i> Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

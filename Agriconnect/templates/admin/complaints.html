@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaints & Feedback - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-leaf"></i> Admin Panel</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Control</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'marketplace_admin:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_users' %}" class="sidebar-link"><i class="fa-solid fa-users"></i> User Verification</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_categories' %}" class="sidebar-link"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_complaints' %}" class="sidebar-link active"><i class="fa-solid fa-headset"></i> Complaints & Feedback</a></li>
+            <li><a href="{% url 'marketplace_admin:reports' %}" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Complaints & Customer Feedback</h2>
+                <p style="color: var(--text-muted);">Resolve platform disputes, view support tickets, and check system testimonials.</p>
+            </div>
+        </header>
+        
+        <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: start;">
+            
+            <!-- Column 1: Complaints tickets -->
+            <div>
+                <h3 style="color: var(--primary-deep); margin-bottom: 1.5rem; font-family: var(--font-heading); font-size: 1.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> Support Tickets</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    {% for ticket in complaints %}
+                        <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 0.5rem;">
+                                <div>
+                                    <strong style="color: var(--primary-deep); font-size: 1.1rem;">#{{ ticket.id }} - {{ ticket.title }}</strong>
+                                    <span style="display: block; font-size: 0.85rem; color: var(--text-muted);">Submitted by: <strong>{{ ticket.user.username }}</strong> ({{ ticket.user.get_role_display }})</span>
+                                </div>
+                                <div>
+                                    {% if ticket.status == 'pending' %}
+                                        <span class="badge badge-warning">Pending Review</span>
+                                    {% else %}
+                                        <span class="badge badge-success">Resolved</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <p style="color: var(--text-dark); font-size: 0.95rem; margin-bottom: 1.5rem; background: #fafafa; padding: 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--accent-amber);">
+                                {{ ticket.description }}
+                            </p>
+                            
+                            <!-- Resolution -->
+                            {% if ticket.status == 'pending' %}
+                                <form method="POST" style="margin: 0; background: #fafdfa; border: 1px dashed var(--primary-light); padding: 1.5rem; border-radius: var(--radius-sm);">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="complaint_id" value="{{ ticket.id }}">
+                                    <div class="form-group">
+                                        <label class="form-label" for="resolution_{{ ticket.id }}">Resolution Notes *</label>
+                                        <textarea id="resolution_{{ ticket.id }}" name="resolution_notes" class="form-control" rows="2" placeholder="Action taken or comment to user..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">
+                                        Resolve & Close Ticket
+                                    </button>
+                                </form>
+                            {% else %}
+                                <div style="background-color: var(--primary-pale); border-radius: var(--radius-sm); padding: 1rem; font-size: 0.9rem; color: var(--primary-deep);">
+                                    <i class="fa-solid fa-circle-check"></i> <strong>Admin Resolution:</strong> {{ ticket.resolution_notes }}
+                                    <span style="display:block; font-size: 0.8rem; margin-top: 0.25rem; opacity:0.8;">Closed on {{ ticket.resolved_at|date:"M d, Y H:i" }}</span>
+                                </div>
+                            {% endif %}
+                            
+                            <small style="color: var(--text-muted); display: block; margin-top: 1rem;">Submitted on {{ ticket.created_at|date:"M d, Y H:i" }}</small>
+                        </div>
+                    {% empty %}
+                        <div style="text-align: center; color: var(--text-muted); padding: 3rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft);">
+                            <p>No complaints filed on the platform yet.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Column 2: Guest feedback logs -->
+            <div>
+                <h3 style="color: var(--primary-deep); margin-bottom: 1.5rem; font-family: var(--font-heading); font-size: 1.5rem;"><i class="fa-solid fa-comments"></i> Visitor Feedback Logs</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for f in feedbacks %}
+                        <div style="background: white; border-radius: var(--radius-sm); padding: 1.5rem; border: 1px solid rgba(45, 106, 79, 0.08); box-shadow: var(--shadow-soft); font-size: 0.9rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                                <strong>
+                                    {% if f.name %}
+                                        {{ f.name }}
+                                    {% elif f.user %}
+                                        {{ f.user.username }}
+                                    {% else %}
+                                        Guest Visitor
+                                    {% endif %}
+                                </strong>
+                                <span style="color: var(--text-muted); font-size: 0.8rem;">{{ f.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            {% if f.email %}
+                                <div style="color: var(--primary-mid); font-size: 0.8rem; margin-bottom: 0.5rem; font-weight: 500;">
+                                    <i class="fa-regular fa-envelope"></i> {{ f.email }}
+                                </div>
+                            {% endif %}
+                            <p style="color: var(--text-dark); line-height: 1.5;">
+                                "{{ f.message }}"
+                            </p>
+                        </div>
+                    {% empty %}
+                        <div style="text-align: center; color: var(--text-muted); padding: 3rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft);">
+                            <p>No testimonials or visitor feedback received.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+        </div>
+    </main>
+</div>
+{% endblock %}

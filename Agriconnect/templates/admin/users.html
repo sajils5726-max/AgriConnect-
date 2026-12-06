@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-leaf"></i> Admin Panel</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Control</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'marketplace_admin:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_users' %}" class="sidebar-link active"><i class="fa-solid fa-users"></i> User Verification</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_categories' %}" class="sidebar-link"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_complaints' %}" class="sidebar-link"><i class="fa-solid fa-headset"></i> Complaints & Feedback</a></li>
+            <li><a href="{% url 'marketplace_admin:reports' %}" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">User & Delivery Logistics</h2>
+                <p style="color: var(--text-muted);">Manage platform registration approvals, block malicious behavior, and dispatch couriers.</p>
+            </div>
+        </header>
+        
+        <!-- Section 1: Assign Deliveries -->
+        <h3 style="color: var(--primary-deep); margin-bottom: 1.5rem; font-family: var(--font-heading); font-size: 1.5rem;"><i class="fa-solid fa-truck"></i> Assign Logistics Couriers</h3>
+        <div class="table-container" style="margin-bottom: 3rem;">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Farmer (Pickup)</th>
+                        <th>Address (Dropoff)</th>
+                        <th>Total price</th>
+                        <th>Assign Delivery Agent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in unassigned_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.farmer.username }}</td>
+                            <td>{{ order.delivery_address }}</td>
+                            <td style="font-weight: 700; color: var(--primary-mid);">${{ order.total_price }}</td>
+                            <td>
+                                <form action="{% url 'marketplace_admin:assign_delivery' order.id %}" method="POST" style="margin: 0; display: flex; gap: 0.5rem; max-width: 350px;">
+                                    {% csrf_token %}
+                                    <select name="delivery_agent_id" class="form-control" style="padding: 0.4rem;" required>
+                                        <option value="">Select courier...</option>
+                                        {% for agent in delivery_agents %}
+                                            <option value="{{ agent.id }}">{{ agent.username }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">
+                                        Assign
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No orders are currently waiting for delivery agent assignment.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Section 2: User Accounts Directory -->
+        <h3 style="color: var(--primary-deep); margin-bottom: 1.5rem; font-family: var(--font-heading); font-size: 1.5rem;"><i class="fa-solid fa-users-gear"></i> Platform Accounts Directory</h3>
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th>Verification Status</th>
+                        <th>Block / Unblock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td style="font-weight: 600; color: var(--primary-deep);">{{ u.username }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                <span class="badge" style="background-color: var(--primary-pale); color: var(--primary-deep); text-transform: uppercase; font-size: 0.75rem;">
+                                    {{ u.get_role_display }}
+                                </span>
+                            </td>
+                            <td>{{ u.phone|default:"-" }}</td>
+                            <td>
+                                {% if u.role == 'customer' %}
+                                    <span class="badge badge-success">Auto-Verified</span>
+                                {% elif u.is_verified %}
+                                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> Verified</span>
+                                {% else %}
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <span class="badge badge-warning">Pending</span>
+                                        <form action="{% url 'marketplace_admin:verify_user' u.id %}" method="POST" style="margin: 0;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;"><i class="fa-solid fa-check"></i> Approve</button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form action="{% url 'marketplace_admin:toggle_user' u.id %}" method="POST" style="margin: 0;">
+                                    {% csrf_token %}
+                                    {% if u.is_active %}
+                                        <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;"><i class="fa-solid fa-user-slash"></i> Block Account</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; background-color: var(--accent-gold); color: var(--primary-deep);"><i class="fa-solid fa-user-check"></i> Unblock Account</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">No users registered yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

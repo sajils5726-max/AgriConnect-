@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Produce - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 1200px; margin: 0 auto;">
+    <h2 class="section-title"><i class="fa-solid fa-basket-shopping" style="color: var(--primary-mid);"></i> Digital Produce Market</h2>
+    <p class="section-desc" style="margin-bottom: 3rem;">Search, filter, and buy fresh crops directly from verified local farmers.</p>
+    
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2.5rem; align-items: start;">
+        
+        <!-- Filters Sidebar -->
+        <div style="background-color: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); position: sticky; top: 100px;">
+            <h3 style="color: var(--primary-deep); font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(45, 106, 79, 0.1); padding-bottom: 0.5rem;">
+                <i class="fa-solid fa-sliders"></i> Filter Produce
+            </h3>
+            
+            <form method="GET" action="{% url 'guest:browse' %}">
+                <!-- Search bar -->
+                <div class="form-group">
+                    <label class="form-label" for="search_input">Search</label>
+                    <input type="text" id="search_input" name="q" class="form-control" placeholder="Search product..." value="{{ query }}">
+                </div>
+                
+                <!-- Category select -->
+                <div class="form-group">
+                    <label class="form-label" for="category_filter">Category</label>
+                    <select id="category_filter" name="category" class="form-control">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Farmer filter -->
+                <div class="form-group">
+                    <label class="form-label" for="farmer_filter">Farmer</label>
+                    <select id="farmer_filter" name="farmer" class="form-control">
+                        <option value="">All Farmers</option>
+                        {% for f in farmers %}
+                            <option value="{{ f.id }}" {% if selected_farmer == f.id|stringformat:"i" %}selected{% endif %}>{{ f.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Location filter -->
+                <div class="form-group">
+                    <label class="form-label" for="location_filter">Location</label>
+                    <input type="text" id="location_filter" name="location" class="form-control" placeholder="e.g. City, State..." value="{{ location }}">
+                </div>
+                
+                <!-- Price range filter -->
+                <div class="form-group">
+                    <label class="form-label">Price Range ($)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <input type="number" name="price_min" class="form-control" placeholder="Min" value="{{ price_min }}" step="0.01">
+                        <input type="number" name="price_max" class="form-control" placeholder="Max" value="{{ price_max }}" step="0.01">
+                    </div>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search & Filter
+                    </button>
+                    <a href="{% url 'guest:browse' %}" class="btn btn-secondary" style="width: 100%; text-align: center;">
+                        Reset Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Product Grid -->
+        <div>
+            <div class="grid-products">
+                {% for prod in products %}
+                    <div class="product-card">
+                        <span class="product-badge">{{ prod.category.name }}</span>
+                        {% if prod.image %}
+                            <img src="{{ prod.image.url }}" alt="{{ prod.name }}" class="product-img">
+                        {% else %}
+                            <div style="height: 180px; background-color: var(--primary-pale); display: flex; align-items: center; justify-content: center; color: var(--primary-mid); font-size: 2.5rem;">
+                                <i class="fa-solid fa-leaf"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="product-body">
+                            <span class="product-farmer">
+                                <i class="fa-solid fa-circle-user"></i> Farmer: <a href="{% url 'guest:farmer_detail' prod.farmer.id %}" style="color: var(--primary-mid); font-weight: 600;">{{ prod.farmer.username }}</a>
+                            </span>
+                            {% if prod.farmer.address %}
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; margin-bottom: 0.5rem;">
+                                    <i class="fa-solid fa-location-dot"></i> {{ prod.farmer.address }}
+                                </div>
+                            {% endif %}
+                            <h3 class="product-title">{{ prod.name }}</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; flex-grow: 1;">{{ prod.description }}</p>
+                            
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                                <i class="fa-solid fa-boxes-stacked"></i> Available Stock: <strong>{{ prod.stock }} {{ prod.unit }}s</strong>
+                            </div>
+                            
+                            <div class="product-price-row">
+                                <div class="product-price">${{ prod.price }} <span>/ {{ prod.unit }}</span></div>
+                                {% if user.role == 'customer' %}
+                                    <form action="{% url 'coustomer:add_to_cart' prod.id %}" method="POST" style="margin:0;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1.25rem;">
+                                            <i class="fa-solid fa-cart-plus"></i> Add
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <a href="{% url 'user:login' %}" class="btn btn-secondary" style="padding: 0.5rem 1.25rem;">
+                                        <i class="fa-solid fa-cart-plus"></i> Buy
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 4rem 2rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft);">
+                        <i class="fa-solid fa-wheat-awn-slash" style="font-size: 4rem; margin-bottom: 1.5rem; color: rgba(45, 106, 79, 0.1);"></i>
+                        <h3 style="color: var(--primary-deep); font-weight: 700; margin-bottom: 0.5rem;">No Crops Match Search</h3>
+                        <p>Try resetting filters or searching with a different keyword.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

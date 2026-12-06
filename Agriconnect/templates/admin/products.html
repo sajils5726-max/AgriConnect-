@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Monitor Products - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-leaf"></i> Admin Panel</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Control</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'marketplace_admin:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_users' %}" class="sidebar-link"><i class="fa-solid fa-users"></i> User Verification</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_categories' %}" class="sidebar-link"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_products' %}" class="sidebar-link active"><i class="fa-solid fa-basket-shopping"></i> Monitor Products</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_orders' %}" class="sidebar-link"><i class="fa-solid fa-list-check"></i> Monitor Orders</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_complaints' %}" class="sidebar-link"><i class="fa-solid fa-headset"></i> Complaints & Feedback</a></li>
+            <li><a href="{% url 'marketplace_admin:reports' %}" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Monitor Products</h2>
+                <p style="color: var(--text-muted);">View, activate, deactivate, or remove products across the platform.</p>
+            </div>
+        </header>
+
+        <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); margin-top: 2rem;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(0,0,0,0.05); padding-bottom: 0.5rem; color: var(--primary-deep); font-weight: 600;">
+                        <th style="padding: 1rem;">Image</th>
+                        <th style="padding: 1rem;">Product Name</th>
+                        <th style="padding: 1rem;">Farmer</th>
+                        <th style="padding: 1rem;">Category</th>
+                        <th style="padding: 1rem;">Price</th>
+                        <th style="padding: 1rem;">Stock</th>
+                        <th style="padding: 1rem;">Status</th>
+                        <th style="padding: 1rem; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.03); vertical-align: middle;">
+                            <td style="padding: 1rem;">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                                {% else %}
+                                    <div style="width: 50px; height: 50px; background: #eee; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #aaa;"><i class="fa-solid fa-image"></i></div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem;">
+                                <strong style="color: var(--primary-deep);">{{ product.name }}</strong>
+                            </td>
+                            <td style="padding: 1rem; font-size: 0.95rem;">
+                                {{ product.farmer.username }}<br>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">{{ product.farmer.phone }}</span>
+                            </td>
+                            <td style="padding: 1rem; font-size: 0.95rem;">{{ product.category.name }}</td>
+                            <td style="padding: 1rem; font-weight: 500;">${{ product.price }} / {{ product.unit }}</td>
+                            <td style="padding: 1rem;">{{ product.stock }} {{ product.unit }}</td>
+                            <td style="padding: 1rem;">
+                                {% if product.is_active %}
+                                    <span style="background: #d4edda; color: #155724; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 500;">Active</span>
+                                {% else %}
+                                    <span style="background: #f8d7da; color: #721c24; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 500;">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; text-align: right;">
+                                <div style="display: inline-flex; gap: 0.5rem;">
+                                    <form action="{% url 'marketplace_admin:manage_products' %}" method="POST" style="margin: 0;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                                        <input type="hidden" name="action" value="toggle">
+                                        <button type="submit" class="btn {% if product.is_active %}btn-secondary{% else %}btn-primary{% endif %}" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
+                                            {% if product.is_active %}<i class="fa-solid fa-ban"></i> Deactivate{% else %}<i class="fa-solid fa-circle-check"></i> Activate{% endif %}
+                                        </button>
+                                    </form>
+                                    <form action="{% url 'marketplace_admin:manage_products' %}" method="POST" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                                        <input type="hidden" name="action" value="delete">
+                                        <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
+                                            <i class="fa-solid fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem;">No products found on the platform.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

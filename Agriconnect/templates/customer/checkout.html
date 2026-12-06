@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 900px; margin: 0 auto;">
+    <h2 class="section-title"><i class="fa-solid fa-truck-ramp-box" style="color: var(--primary-mid);"></i> Order Checkout</h2>
+    <p class="section-desc" style="margin-bottom: 3rem;">Complete delivery instructions and select payment details.</p>
+    
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: start;">
+        
+        <!-- Delivery Details Form -->
+        <div style="background: white; border-radius: var(--radius-md); padding: 2.5rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+            <h3 style="color: var(--primary-deep); font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(45, 106, 79, 0.1); padding-bottom: 0.5rem;">
+                <i class="fa-solid fa-truck"></i> Delivery Information
+            </h3>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label class="form-label" for="delivery_name">Recipient Name *</label>
+                    <input type="text" id="delivery_name" name="delivery_name" class="form-control" value="{{ user.username }}" placeholder="Enter recipient full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="delivery_phone">Contact Phone *</label>
+                    <input type="text" id="delivery_phone" name="delivery_phone" class="form-control" value="{{ user.phone|default:'' }}" placeholder="Recipient phone number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="delivery_address">Delivery Address *</label>
+                    <textarea id="delivery_address" name="delivery_address" class="form-control" rows="3" placeholder="Full street address..." required>{{ user.address|default:'' }}</textarea>
+                </div>
+                
+                <div class="form-group" style="margin-top: 2rem;">
+                    <label class="form-label">Select Payment Method *</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border: 1px solid rgba(45, 106, 79, 0.15); border-radius: var(--radius-sm); cursor: pointer; background: #fafdfa;">
+                            <input type="radio" name="payment_method" value="cod" checked style="width: 18px; height: 18px;">
+                            <div>
+                                <strong style="color: var(--primary-deep); display: block;">Cash on Delivery (COD)</strong>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">Pay directly to the courier agent upon arrival.</span>
+                            </div>
+                        </label>
+                        
+                        <label style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border: 1px solid rgba(45, 106, 79, 0.15); border-radius: var(--radius-sm); cursor: pointer; background: #fafdfa;">
+                            <input type="radio" name="payment_method" value="online" style="width: 18px; height: 18px;">
+                            <div>
+                                <strong style="color: var(--primary-deep); display: block;">Simulated Online Payment</strong>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">Process a simulated credit card checkout instantly.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem; font-size: 1.1rem; margin-top: 2rem;">
+                    Place Order (${{ total }})
+                </button>
+            </form>
+        </div>
+        
+        <!-- Summary details -->
+        <div style="background-color: #fcfdfc; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+            <h3 style="color: var(--primary-deep); font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;">Order Summary</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                {% for item in cart_items %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.03); padding-bottom: 0.75rem;">
+                        <div>
+                            <span style="font-weight: 600; color: var(--primary-deep); display: block;">{{ item.product.name }}</span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted);">{{ item.quantity }} x ${{ item.product.price }} / {{ item.product.unit }}</span>
+                        </div>
+                        <span style="font-weight: 700; color: var(--primary-mid);">${{ item.total_price }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; border-top: 2px solid rgba(45, 106, 79, 0.1); padding-top: 1.5rem; font-size: 1.2rem; font-weight: 700; color: var(--primary-deep);">
+                <span>Total Amount:</span>
+                <span>${{ total }}</span>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

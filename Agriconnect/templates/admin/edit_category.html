@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Category - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-leaf"></i> Admin Panel</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Control</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'marketplace_admin:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_users' %}" class="sidebar-link"><i class="fa-solid fa-users"></i> User Verification</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_categories' %}" class="sidebar-link active"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_complaints' %}" class="sidebar-link"><i class="fa-solid fa-headset"></i> Complaints & Feedback</a></li>
+            <li><a href="{% url 'marketplace_admin:reports' %}" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header" style="margin-bottom: 2rem;">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Edit Product Category</h2>
+                <p style="color: var(--text-muted);">Adjust naming conventions or descriptions for this classification.</p>
+            </div>
+            <a href="{% url 'marketplace_admin:manage_categories' %}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+        </header>
+        
+        <div style="background: white; border-radius: var(--radius-md); padding: 3rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); max-width: 600px;">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label class="form-label" for="name">Category Name *</label>
+                    <input type="text" id="name" name="name" class="form-control" value="{{ category.name }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea id="description" name="description" class="form-control" rows="4" required>{{ category.description }}</textarea>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label class="form-label" for="image">Category Image</label>
+                    {% if category.image %}
+                        <div style="margin-bottom: 1rem;">
+                            <img src="{{ category.image.url }}" alt="{{ category.name }}" style="max-height: 100px; border-radius: var(--radius-sm);">
+                        </div>
+                    {% endif %}
+                    <input type="file" id="image" name="image" class="form-control" accept="image/*">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="padding: 0.85rem 2rem;">
+                    <i class="fa-solid fa-floppy-disk"></i> Update Category
+                </button>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}

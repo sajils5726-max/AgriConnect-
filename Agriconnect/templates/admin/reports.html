@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Marketplace Reports - Admin Panel{% endblock %}
+
+{% block extra_head %}
+<style>
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        #print-area, #print-area * {
+            visibility: visible;
+        }
+        #print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar no-print">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-leaf"></i> Admin Panel</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Control</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'marketplace_admin:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_users' %}" class="sidebar-link"><i class="fa-solid fa-users"></i> User Verification</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_categories' %}" class="sidebar-link"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_complaints' %}" class="sidebar-link"><i class="fa-solid fa-headset"></i> Complaints & Feedback</a></li>
+            <li><a href="{% url 'marketplace_admin:reports' %}" class="sidebar-link active"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header no-print">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">System Statistics & Reports</h2>
+                <p style="color: var(--text-muted);">Download or print a generated summary of marketplace trade statistics.</p>
+            </div>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fa-solid fa-print"></i> Print / Export Report
+            </button>
+        </header>
+        
+        <div id="print-area" style="background: white; padding: 2rem; border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.08); box-shadow: var(--shadow-soft);">
+            
+            <div style="border-bottom: 3px double var(--primary-mid); padding-bottom: 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="font-family: var(--font-heading); color: var(--primary-deep); font-size: 2.25rem; margin-bottom: 0.25rem;"><i class="fa-solid fa-leaf"></i> Agri Connect</h2>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Official Marketplace Trade Statement</p>
+                </div>
+                <div style="text-align: right; font-size: 0.9rem; color: var(--text-muted);">
+                    <p><strong>Generated On:</strong> {{ report_date|date:"F d, Y H:i" }}</p>
+                    <p><strong>Scope:</strong> Lifetime Platform Stats</p>
+                </div>
+            </div>
+            
+            <!-- Overall Stats Table -->
+            <h3 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.35rem; margin-bottom: 1rem;">1. Platform Performance Summary</h3>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2.5rem;">
+                <div style="background-color: #fafdfa; border: 1px solid rgba(45,106,79,0.1); border-radius: var(--radius-sm); padding: 1rem 1.5rem; text-align: center;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block; text-transform: uppercase;">Total Trade Volume</span>
+                    <strong style="font-size: 1.5rem; color: var(--primary-deep); font-weight: 800; display: block; margin-top: 0.25rem;">${{ total_sales }}</strong>
+                </div>
+                <div style="background-color: #fafdfa; border: 1px solid rgba(45,106,79,0.1); border-radius: var(--radius-sm); padding: 1rem 1.5rem; text-align: center;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block; text-transform: uppercase;">Total Orders</span>
+                    <strong style="font-size: 1.5rem; color: var(--primary-deep); font-weight: 800; display: block; margin-top: 0.25rem;">{{ total_orders }}</strong>
+                </div>
+                <div style="background-color: #fafdfa; border: 1px solid rgba(45,106,79,0.1); border-radius: var(--radius-sm); padding: 1rem 1.5rem; text-align: center;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block; text-transform: uppercase;">Completed Shipments</span>
+                    <strong style="font-size: 1.5rem; color: var(--primary-deep); font-weight: 800; display: block; margin-top: 0.25rem;">{{ completed_orders_count }}</strong>
+                </div>
+                <div style="background-color: #fafdfa; border: 1px solid rgba(45,106,79,0.1); border-radius: var(--radius-sm); padding: 1rem 1.5rem; text-align: center;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); display: block; text-transform: uppercase;">Cancelled Orders</span>
+                    <strong style="font-size: 1.5rem; color: var(--primary-deep); font-weight: 800; display: block; margin-top: 0.25rem;">{{ cancelled_orders_count }}</strong>
+                </div>
+            </div>
+            
+            <!-- Category breakdown & Farmer performance split -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2rem;">
+                
+                <div>
+                    <h3 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 1rem;">2. Sales by Crop Category</h3>
+                    <table class="custom-table" style="width: 100%;">
+                        <thead>
+                            <tr style="background-color: #f7faf7;">
+                                <th style="padding: 0.5rem 1rem;">Category Name</th>
+                                <th style="padding: 0.5rem 1rem; text-align: center;">Items Sold</th>
+                                <th style="padding: 0.5rem 1rem; text-align: right;">Sales Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in category_sales %}
+                                <tr>
+                                    <td style="padding: 0.75rem 1rem; font-weight: 600;">{{ cat.product__category__name }}</td>
+                                    <td style="padding: 0.75rem 1rem; text-align: center;">{{ cat.count }}</td>
+                                    <td style="padding: 0.75rem 1rem; text-align: right; font-weight: 700; color: var(--primary-mid);">${{ cat.sales }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No data available.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div>
+                    <h3 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 1rem;">3. Farmer Performance Metrics</h3>
+                    <table class="custom-table" style="width: 100%;">
+                        <thead>
+                            <tr style="background-color: #f7faf7;">
+                                <th style="padding: 0.5rem 1rem;">Farmer Username</th>
+                                <th style="padding: 0.5rem 1rem; text-align: center;">Orders Filled</th>
+                                <th style="padding: 0.5rem 1rem; text-align: right;">Total Sales</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for farmer in farmer_performance %}
+                                <tr>
+                                    <td style="padding: 0.75rem 1rem; font-weight: 600;">{{ farmer.farmer__username }}</td>
+                                    <td style="padding: 0.75rem 1rem; text-align: center;">{{ farmer.orders }}</td>
+                                    <td style="padding: 0.75rem 1rem; text-align: right; font-weight: 700; color: var(--primary-mid);">${{ farmer.sales }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No data available.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+            </div>
+            
+            <div style="border-top: 1px dashed rgba(45, 106, 79, 0.2); padding-top: 1.5rem; margin-top: 4rem; text-align: center; font-size: 0.8rem; color: var(--text-muted);">
+                <p>Agri Connect Direct Trade Marketplace Portal Statement.</p>
+                <p>Empowering local farming communities through digital transformation.</p>
+            </div>
+            
+        </div>
+    </main>
+</div>
+{% endblock %}

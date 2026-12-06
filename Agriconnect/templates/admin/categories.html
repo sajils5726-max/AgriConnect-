@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Category Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-leaf"></i> Admin Panel</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Control</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'marketplace_admin:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_users' %}" class="sidebar-link"><i class="fa-solid fa-users"></i> User Verification</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_categories' %}" class="sidebar-link active"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_complaints' %}" class="sidebar-link"><i class="fa-solid fa-headset"></i> Complaints & Feedback</a></li>
+            <li><a href="{% url 'marketplace_admin:reports' %}" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Product Categories</h2>
+                <p style="color: var(--text-muted);">Configure crop categories to keep the digital catalog organized.</p>
+            </div>
+        </header>
+        
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: start;">
+            
+            <!-- List of Categories -->
+            <div>
+                <h3 style="color: var(--primary-deep); margin-bottom: 1.5rem; font-family: var(--font-heading); font-size: 1.5rem;"><i class="fa-solid fa-tags"></i> Active Categories</h3>
+                <div class="table-container">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Icon / Image</th>
+                                <th>Category Name</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in categories %}
+                                <tr>
+                                    <td>
+                                        {% if cat.image %}
+                                            <img src="{{ cat.image.url }}" alt="{{ cat.name }}" style="width: 50px; height: 50px; border-radius: var(--radius-sm); object-fit: cover;">
+                                        {% else %}
+                                            <div style="width: 50px; height: 50px; border-radius: var(--radius-sm); background: var(--primary-pale); color: var(--primary-mid); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                                {% if cat.name == 'Vegetables' %}<i class="fa-solid fa-carrot"></i>
+                                                {% elif cat.name == 'Fruits' %}<i class="fa-solid fa-apple-whole"></i>
+                                                {% elif cat.name == 'Grains' %}<i class="fa-solid fa-wheat-awn"></i>
+                                                {% elif cat.name == 'Pulses' %}<i class="fa-solid fa-seedling"></i>
+                                                {% else %}<i class="fa-solid fa-leaf"></i>{% endif %}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td style="font-weight: 600; color: var(--primary-deep);">{{ cat.name }}</td>
+                                    <td>{{ cat.description }}</td>
+                                    <td>
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <a href="{% url 'marketplace_admin:edit_category' cat.id %}" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; font-size: 0.8rem;">Edit</a>
+                                            <form action="{% url 'marketplace_admin:delete_category' cat.id %}" method="POST" style="margin: 0;" onsubmit="return confirm('Deleting this category will delete all listed crops associated with it. Are you sure?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.6rem; font-size: 0.8rem;">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">No categories created yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Create Category Form -->
+            <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+                <h3 style="color: var(--primary-deep); font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 0.5rem;">
+                    <i class="fa-solid fa-plus"></i> Add New Category
+                </h3>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="cat_name">Category Name *</label>
+                        <input type="text" id="cat_name" name="name" class="form-control" placeholder="e.g. Grains or Organic Fruits" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="cat_desc">Description</label>
+                        <textarea id="cat_desc" name="description" class="form-control" rows="3" placeholder="Briefly describe what crop types are cataloged here..."></textarea>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 2rem;">
+                        <label class="form-label" for="cat_img">Category Icon / Image</label>
+                        <input type="file" id="cat_img" name="image" class="form-control" accept="image/*">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Save Category
+                    </button>
+                </form>
+            </div>
+            
+        </div>
+    </main>
+</div>
+{% endblock %}

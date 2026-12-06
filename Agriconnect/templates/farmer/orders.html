@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Incoming Orders - Farmer Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-tractor"></i> Farmer Portal</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Direct Farm to Market</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'farmer:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="{% url 'farmer:products' %}" class="sidebar-link"><i class="fa-solid fa-wheat-awn"></i> My Products</a></li>
+            <li><a href="{% url 'farmer:inventory' %}" class="sidebar-link"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a></li>
+            <li><a href="{% url 'farmer:orders' %}" class="sidebar-link active"><i class="fa-solid fa-cart-flatbed-suitcases"></i> Orders</a></li>
+            <li><a href="{% url 'farmer:queries' %}" class="sidebar-link"><i class="fa-solid fa-message"></i> Queries</a></li>
+            <li><a href="{% url 'farmer:sales_history' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Sales History</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Incoming Customer Orders</h2>
+                <p style="color: var(--text-muted);">Accept orders, prepare harvests, and flag ready shipments.</p>
+            </div>
+        </header>
+        
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            {% for order in orders %}
+                <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.08); display: flex; flex-direction: column; gap: 1.5rem;">
+                    
+                    <!-- Order Header -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(45, 106, 79, 0.08); padding-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <span style="font-size: 1.25rem; font-weight: 700; color: var(--primary-deep); margin-right: 1rem;">Order #{{ order.id }}</span>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Placed on {{ order.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                        <div>
+                            {% if order.status == 'pending' %}
+                                <span class="badge badge-warning" style="font-size: 0.9rem; padding: 0.4rem 1rem;">Pending Review</span>
+                            {% elif order.status == 'accepted' %}
+                                <span class="badge badge-info" style="font-size: 0.9rem; padding: 0.4rem 1rem;">Accepted / Preparing</span>
+                            {% elif order.status == 'ready' %}
+                                <span class="badge badge-info" style="font-size: 0.9rem; padding: 0.4rem 1rem; background-color: #d1ecf1; color: #0c5460;">Ready for Delivery</span>
+                            {% elif order.status == 'shipping' %}
+                                <span class="badge badge-info" style="font-size: 0.9rem; padding: 0.4rem 1rem; background-color: #cce5ff; color: #004085;">Out for Delivery</span>
+                            {% elif order.status == 'delivered' %}
+                                <span class="badge badge-success" style="font-size: 0.9rem; padding: 0.4rem 1rem;">Delivered</span>
+                            {% else %}
+                                <span class="badge badge-danger" style="font-size: 0.9rem; padding: 0.4rem 1rem;">Cancelled</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Order Content Grid -->
+                    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; flex-wrap: wrap;">
+                        
+                        <!-- Left: Items list -->
+                        <div>
+                            <h4 style="color: var(--primary-deep); margin-bottom: 1rem;"><i class="fa-solid fa-list-check"></i> Ordered Produce</h4>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr style="border-bottom: 1px solid rgba(0,0,0,0.05); color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">
+                                    <th style="padding: 0.5rem 0; text-align: left;">Item</th>
+                                    <th style="padding: 0.5rem 0; text-align: center;">Price</th>
+                                    <th style="padding: 0.5rem 0; text-align: center;">Qty</th>
+                                    <th style="padding: 0.5rem 0; text-align: right;">Subtotal</th>
+                                </tr>
+                                {% for item in order.items.all %}
+                                    <tr style="border-bottom: 1px solid rgba(0,0,0,0.03);">
+                                        <td style="padding: 0.75rem 0; font-weight: 600; color: var(--text-dark);">{{ item.product_name }}</td>
+                                        <td style="padding: 0.75rem 0; text-align: center;">${{ item.price }}</td>
+                                        <td style="padding: 0.75rem 0; text-align: center;">{{ item.quantity }}</td>
+                                        <td style="padding: 0.75rem 0; text-align: right; font-weight: 600; color: var(--primary-mid);">${{ item.total_price }}</td>
+                                    </tr>
+                                {% endfor %}
+                                <tr style="font-weight: 700; font-size: 1.1rem; color: var(--primary-deep);">
+                                    <td colspan="3" style="padding: 1.5rem 0 0 0;">Total Revenue:</td>
+                                    <td style="padding: 1.5rem 0 0 0; text-align: right;">${{ order.total_price }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <!-- Right: Delivery Details & Actions -->
+                        <div style="background-color: #fafdfa; border-radius: var(--radius-sm); padding: 1.5rem; border: 1px solid rgba(45, 106, 79, 0.05);">
+                            <h4 style="color: var(--primary-deep); margin-bottom: 1rem;"><i class="fa-solid fa-truck"></i> Delivery Information</h4>
+                            <p style="margin-bottom: 0.5rem;"><strong>Recipient:</strong> {{ order.delivery_name }}</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>Phone:</strong> {{ order.delivery_phone }}</p>
+                            <p style="margin-bottom: 1rem;"><strong>Address:</strong> {{ order.delivery_address }}</p>
+                            <p style="margin-bottom: 1.5rem;">
+                                <strong>Payment Method:</strong> 
+                                <span class="badge" style="background-color: var(--primary-pale); color: var(--primary-deep); font-size: 0.75rem;">
+                                    {{ order.get_payment_method_display }}
+                                </span>
+                                ({% if order.payment_status == 'paid' %}<span style="color:green; font-weight:600;">Paid</span>{% else %}<span style="color:var(--accent-amber); font-weight:600;">Unpaid</span>{% endif %})
+                            </p>
+                            
+                            <!-- Action Buttons -->
+                            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                                {% if order.status == 'pending' %}
+                                    <a href="{% url 'farmer:order_action' order.id 'accept' %}" class="btn btn-primary" style="flex: 1; padding: 0.6rem 1rem; font-size: 0.9rem;">
+                                        <i class="fa-solid fa-check"></i> Accept Order
+                                    </a>
+                                    <a href="{% url 'farmer:order_action' order.id 'cancel' %}" class="btn btn-danger" style="padding: 0.6rem 1rem; font-size: 0.9rem;">
+                                        Cancel
+                                    </a>
+                                {% elif order.status == 'accepted' %}
+                                    <a href="{% url 'farmer:order_action' order.id 'ready' %}" class="btn btn-accent" style="flex: 1; padding: 0.6rem 1rem; font-size: 0.9rem;">
+                                        <i class="fa-solid fa-clipboard-check"></i> Ready for Pickup
+                                    </a>
+                                    <a href="{% url 'farmer:order_action' order.id 'cancel' %}" class="btn btn-danger" style="padding: 0.6rem 1rem; font-size: 0.9rem;">
+                                        Cancel
+                                    </a>
+                                {% elif order.status == 'ready' %}
+                                    <p style="color: var(--text-muted); font-size: 0.85rem; width: 100%; text-align: center; border: 1px dashed rgba(45, 106, 79, 0.2); padding: 0.75rem; border-radius: var(--radius-sm); background: white;">
+                                        <i class="fa-solid fa-circle-notch fa-spin"></i> Awaiting delivery agent assignment by Admin.
+                                    </p>
+                                {% elif order.status == 'shipping' %}
+                                    <p style="color: var(--primary-mid); font-weight: 600; font-size: 0.9rem; width: 100%; text-align: center;">
+                                        <i class="fa-solid fa-truck-fast"></i> Out for delivery with Courier ({{ order.delivery_agent.username }}).
+                                    </p>
+                                {% elif order.status == 'delivered' %}
+                                    <p style="color: green; font-weight: 600; font-size: 0.9rem; width: 100%; text-align: center;">
+                                        <i class="fa-solid fa-circle-check"></i> Completed & payment finalized.
+                                    </p>
+                                {% else %}
+                                    <p style="color: #ef4444; font-weight: 600; font-size: 0.9rem; width: 100%; text-align: center;">
+                                        <i class="fa-solid fa-circle-xmark"></i> This order was cancelled.
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div style="text-align: center; color: var(--text-muted); padding: 4rem 2rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft);">
+                    <i class="fa-solid fa-cart-flatbed-suitcases" style="font-size: 4rem; margin-bottom: 1.5rem; color: rgba(45, 106, 79, 0.1);"></i>
+                    <h3 style="color: var(--primary-deep); font-weight: 700; margin-bottom: 0.5rem;">No Incoming Orders</h3>
+                    <p>When buyers order your crops, they will appear here for processing.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

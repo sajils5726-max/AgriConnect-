@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Earning Reports - Courier Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-truck-fast"></i> Courier Portal</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Logistics</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'delivery:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-truck-ramp-box"></i> Active Deliveries</a></li>
+            <li><a href="{% url 'delivery:reports' %}" class="sidebar-link active"><i class="fa-solid fa-file-invoice-dollar"></i> Earning Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Courier Earnings & Reports</h2>
+                <p style="color: var(--text-muted);">View completed shipping logs and delivery commissions settled.</p>
+            </div>
+            
+            <div style="background-color: var(--primary-pale); border: 1px solid rgba(45, 106, 79, 0.1); border-radius: var(--radius-sm); padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                <span style="color: var(--primary-deep); font-weight: 600;">Total Deliveries: <strong style="font-size: 1.25rem;">{{ total_deliveries }}</strong></span>
+                <span style="color: var(--text-muted); font-size: 1.5rem;">|</span>
+                <span style="color: var(--primary-deep); font-weight: 600;">Logistics Earnings:</span>
+                <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary-mid);">${{ total_earnings }}</span>
+            </div>
+        </header>
+        
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Farmer (Pickup)</th>
+                        <th>Customer (Recipient)</th>
+                        <th>Order Total</th>
+                        <th>Delivery Date</th>
+                        <th>Commission Earned</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in deliveries %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.farmer.username }}</td>
+                            <td style="font-weight: 600; color: var(--primary-deep);">{{ order.delivery_name }}</td>
+                            <td>${{ order.total_price }}</td>
+                            <td>{{ order.updated_at|date:"M d, Y H:i" }}</td>
+                            <td style="font-weight: 700; color: var(--primary-mid);">$5.00</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                                <i class="fa-solid fa-file-invoice-dollar" style="font-size: 3rem; margin-bottom: 1rem; color: rgba(45, 106, 79, 0.1);"></i>
+                                <p>No completed deliveries records found.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

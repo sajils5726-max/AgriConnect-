@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory Management - Farmer Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-tractor"></i> Farmer Portal</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Direct Farm to Market</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'farmer:dashboard' %}" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="{% url 'farmer:products' %}" class="sidebar-link"><i class="fa-solid fa-wheat-awn"></i> My Products</a></li>
+            <li><a href="{% url 'farmer:inventory' %}" class="sidebar-link active"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a></li>
+            <li><a href="{% url 'farmer:orders' %}" class="sidebar-link"><i class="fa-solid fa-cart-flatbed-suitcases"></i> Orders</a></li>
+            <li><a href="{% url 'farmer:queries' %}" class="sidebar-link"><i class="fa-solid fa-message"></i> Queries</a></li>
+            <li><a href="{% url 'farmer:sales_history' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Sales History</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Crop Inventory Management</h2>
+                <p style="color: var(--text-muted);">Quickly update available stock counts for listed crops.</p>
+            </div>
+        </header>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="table-container" style="margin-bottom: 2rem;">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Crop Name</th>
+                            <th>Category</th>
+                            <th>Unit</th>
+                            <th>Current Stock Level</th>
+                            <th>Update Stock Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr>
+                                <td style="font-weight: 600; color: var(--primary-deep);">{{ product.name }}</td>
+                                <td>{{ product.category.name }}</td>
+                                <td>{{ product.unit }}</td>
+                                <td>
+                                    {% if product.stock <= 5 %}
+                                        <span style="color: #ef4444; font-weight: 700;">{{ product.stock }} (Low Stock!)</span>
+                                    {% else %}
+                                        <span style="color: var(--primary-mid); font-weight: 600;">{{ product.stock }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; max-width: 150px;">
+                                        <input type="number" name="stock_{{ product.id }}" value="{{ product.stock }}" step="0.01" min="0" class="form-control" style="padding: 0.4rem 0.75rem; text-align: center;">
+                                        <span style="color: var(--text-muted);">{{ product.unit }}s</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                                    <i class="fa-solid fa-boxes-packing" style="font-size: 3rem; margin-bottom: 1rem; color: rgba(45, 106, 79, 0.1);"></i>
+                                    <p>No crops listed to manage inventory.</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if products %}
+                <button type="submit" class="btn btn-primary" style="padding: 0.85rem 2rem;">
+                    <i class="fa-solid fa-arrows-rotate"></i> Update All Stock Levels
+                </button>
+            {% endif %}
+        </form>
+    </main>
+</div>
+{% endblock %}

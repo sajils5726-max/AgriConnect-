@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Simulated Payment - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 500px; margin: 4rem auto;">
+    <div style="background: white; border-radius: var(--radius-md); padding: 3rem 2.5rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+        
+        <!-- Payment Gateway Mock Header -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <i class="fa-solid fa-credit-card" style="font-size: 3.5rem; color: var(--primary-mid); margin-bottom: 1rem;"></i>
+            <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.75rem;">Simulated Payment</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Process a mock card payment gateway to finalize order.</p>
+        </div>
+        
+        <!-- Cart details summary -->
+        <div style="background-color: var(--primary-pale); border-radius: var(--radius-sm); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <span style="color: var(--primary-deep); font-weight: 600;">Total Amount:</span>
+            <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary-deep);">${{ total }}</span>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="card_name">Name on Card *</label>
+                <input type="text" id="card_name" name="card_name" class="form-control" placeholder="John Doe" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="card_number">Card Number *</label>
+                <div style="position: relative;">
+                    <input type="text" id="card_number" name="card_number" class="form-control" placeholder="1111-2222-3333-4444" required style="padding-right: 3rem;">
+                    <i class="fa-brands fa-cc-visa" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.5rem; color: var(--text-muted);"></i>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="expiry">Expiry Date *</label>
+                    <input type="text" id="expiry" name="expiry" class="form-control" placeholder="MM/YY" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="cvv">CVV Code *</label>
+                    <input type="password" id="cvv" name="cvv" class="form-control" placeholder="123" required maxlength="4">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem; font-size: 1.1rem;">
+                <i class="fa-solid fa-lock"></i> Authorize & Pay ${{ total }}
+            </button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.85rem;">
+            This is a simulated secure payment gateway. No real charges are made.
+        </p>
+    </div>
+</div>
+{% endblock %}

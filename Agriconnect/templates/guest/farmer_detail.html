@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ farmer.username }}'s Farm - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 1200px; margin: 0 auto;">
+    
+    <!-- Farmer Banner Header -->
+    <div style="background: linear-gradient(135deg, var(--primary-deep), var(--primary-mid)); border-radius: var(--radius-lg); padding: 3rem; color: white; display: grid; grid-template-columns: 120px 1fr; gap: 2.5rem; align-items: center; margin-bottom: 4rem; box-shadow: var(--shadow-soft);">
+        <div>
+            {% if farmer.profile_picture %}
+                <img src="{{ farmer.profile_picture.url }}" alt="{{ farmer.username }}" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid var(--accent-gold);">
+            {% else %}
+                <div style="width: 120px; height: 120px; border-radius: 50%; background-color: var(--primary-pale); color: var(--primary-mid); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; border: 4px solid var(--accent-gold);">
+                    <i class="fa-regular fa-user"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                <h2 style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 700; margin: 0;">{{ farmer.username }}</h2>
+                <span class="badge" style="background-color: var(--accent-gold); color: var(--primary-deep); font-weight: 700; text-transform: uppercase; font-size: 0.75rem;"><i class="fa-solid fa-wheat-awn"></i> Verified Farmer</span>
+            </div>
+            
+            <p style="font-size: 1.1rem; opacity: 0.9; margin-bottom: 1.5rem;"><i class="fa-solid fa-location-dot"></i> {{ farmer.address|default:"Location details not provided" }}</p>
+            
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                <span><i class="fa-solid fa-phone"></i> Contact: <strong>{{ farmer.phone|default:"No phone registered" }}</strong></span>
+                <span><i class="fa-regular fa-calendar-check"></i> Member since: <strong>{{ farmer.created_at|date:"F Y" }}</strong></span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Farmer Products List -->
+    <h3 style="font-family: var(--font-heading); color: var(--primary-deep); font-size: 2rem; margin-bottom: 2rem; border-bottom: 1px solid rgba(45, 106, 79, 0.1); padding-bottom: 0.5rem;">
+        Produce listed by {{ farmer.username }}
+    </h3>
+    
+    <div class="grid-products">
+        {% for prod in products %}
+            <div class="product-card">
+                <span class="product-badge">{{ prod.category.name }}</span>
+                {% if prod.image %}
+                    <img src="{{ prod.image.url }}" alt="{{ prod.name }}" class="product-img">
+                {% else %}
+                    <div style="height: 180px; background-color: var(--primary-pale); display: flex; align-items: center; justify-content: center; color: var(--primary-mid); font-size: 2.5rem;">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                {% endif %}
+                
+                <div class="product-body">
+                    <h3 class="product-title">{{ prod.name }}</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; flex-grow: 1;">{{ prod.description }}</p>
+                    
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                        <i class="fa-solid fa-boxes-stacked"></i> Available Stock: <strong>{{ prod.stock }} {{ prod.unit }}s</strong>
+                    </div>
+                    
+                    <div class="product-price-row">
+                        <div class="product-price">${{ prod.price }} <span>/ {{ prod.unit }}</span></div>
+                        {% if user.role == 'customer' %}
+                            <form action="{% url 'coustomer:add_to_cart' prod.id %}" method="POST" style="margin:0;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1.25rem;">
+                                    <i class="fa-solid fa-cart-plus"></i> Add
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'user:login' %}" class="btn btn-secondary" style="padding: 0.5rem 1.25rem;">
+                                <i class="fa-solid fa-cart-plus"></i> Buy
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 4rem 2rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft);">
+                <i class="fa-solid fa-wheat-awn-slash" style="font-size: 4rem; margin-bottom: 1.5rem; color: rgba(45, 106, 79, 0.1);"></i>
+                <h3 style="color: var(--primary-deep); font-weight: 700; margin-bottom: 0.5rem;">No Crops Listed</h3>
+                <p>This farmer does not have any active crop listings at the moment.</p>
+            </div>
+        {% endfor %}
+    </div>
+    
+</div>
+{% endblock %}

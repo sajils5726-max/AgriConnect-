@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-leaf"></i> Admin Panel</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Marketplace Control</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'marketplace_admin:dashboard' %}" class="sidebar-link active"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_users' %}" class="sidebar-link"><i class="fa-solid fa-users"></i> User Verification</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_categories' %}" class="sidebar-link"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_products' %}" class="sidebar-link"><i class="fa-solid fa-basket-shopping"></i> Monitor Products</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_orders' %}" class="sidebar-link"><i class="fa-solid fa-list-check"></i> Monitor Orders</a></li>
+            <li><a href="{% url 'marketplace_admin:manage_complaints' %}" class="sidebar-link"><i class="fa-solid fa-headset"></i> Complaints & Feedback</a></li>
+            <li><a href="{% url 'marketplace_admin:reports' %}" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Marketplace Admin Dashboard</h2>
+                <p style="color: var(--text-muted);">Monitor platform traffic, user approvals, and support tickets.</p>
+            </div>
+        </header>
+        
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="card-summary">
+                <div class="summary-details">
+                    <h3>Active Farmers</h3>
+                    <p>{{ farmers_count }}</p>
+                </div>
+                <div class="summary-icon primary"><i class="fa-solid fa-tractor"></i></div>
+            </div>
+            
+            <div class="card-summary">
+                <div class="summary-details">
+                    <h3>Active Buyers</h3>
+                    <p>{{ customers_count }}</p>
+                </div>
+                <div class="summary-icon primary"><i class="fa-solid fa-users"></i></div>
+            </div>
+            
+            <div class="card-summary">
+                <div class="summary-details">
+                    <h3>Couriers</h3>
+                    <p>{{ delivery_count }}</p>
+                </div>
+                <div class="summary-icon info"><i class="fa-solid fa-truck"></i></div>
+            </div>
+            
+            <div class="card-summary">
+                <div class="summary-details">
+                    <h3>Total Sales</h3>
+                    <p>${{ total_sales }}</p>
+                </div>
+                <div class="summary-icon primary" style="background:#d4edda; color:#155724;"><i class="fa-solid fa-sack-dollar"></i></div>
+            </div>
+        </div>
+        
+        <!-- Pending Approvals & Complaints columns -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem;">
+            
+            <!-- Pending Registrations -->
+            <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+                <h3 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 0.5rem;">
+                    <i class="fa-solid fa-user-clock"></i> Pending Approvals ({{ pending_verifications.count }})
+                </h3>
+                <ul style="list-style: none; padding-left:0; display:flex; flex-direction:column; gap:1rem;">
+                    {% for user in pending_verifications %}
+                        <li style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,0,0,0.03); padding-bottom:0.75rem;">
+                            <div>
+                                <strong style="color:var(--primary-deep);">{{ user.username }}</strong>
+                                <span style="font-size:0.8rem; color:var(--text-muted); display:block; text-transform:uppercase;">{{ user.role }}</span>
+                            </div>
+                            <form action="{% url 'marketplace_admin:verify_user' user.id %}" method="POST" style="margin:0;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-check"></i> Verify
+                                </button>
+                            </form>
+                        </li>
+                    {% empty %}
+                        <li style="text-align: center; color: var(--text-muted); padding: 2rem;">No pending verifications.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <!-- Pending Complaints -->
+            <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+                <h3 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 0.5rem;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Pending Complaints ({{ pending_complaints.count }})
+                </h3>
+                <ul style="list-style: none; padding-left:0; display:flex; flex-direction:column; gap:1rem;">
+                    {% for ticket in pending_complaints %}
+                        <li style="border-bottom:1px solid rgba(0,0,0,0.03); padding-bottom:0.75rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                                <strong style="color:var(--primary-deep);">{{ ticket.title }}</strong>
+                                <span style="font-size:0.8rem; color:var(--text-muted);">by {{ ticket.user.username }}</span>
+                            </div>
+                            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.5rem;">{{ ticket.description|truncatewords:8 }}</p>
+                            <a href="{% url 'marketplace_admin:manage_complaints' %}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Resolve Ticket</a>
+                        </li>
+                    {% empty %}
+                        <li style="text-align: center; color: var(--text-muted); padding: 2rem;">No pending complaints.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Farmer Dashboard - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    
+    <!-- Sidebar Menu -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand"><i class="fa-solid fa-tractor"></i> Farmer Portal</div>
+            <p style="font-size:0.8rem; opacity:0.8; margin-top:0.25rem;">Direct Farm to Market</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'farmer:dashboard' %}" class="sidebar-link active"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="{% url 'farmer:products' %}" class="sidebar-link"><i class="fa-solid fa-wheat-awn"></i> My Products</a></li>
+            <li><a href="{% url 'farmer:inventory' %}" class="sidebar-link"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a></li>
+            <li><a href="{% url 'farmer:orders' %}" class="sidebar-link"><i class="fa-solid fa-cart-flatbed-suitcases"></i> Orders ({{ pending_orders_count }} new)</a></li>
+            <li><a href="{% url 'farmer:queries' %}" class="sidebar-link"><i class="fa-solid fa-message"></i> Queries</a></li>
+            <li><a href="{% url 'farmer:sales_history' %}" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Sales History</a></li>
+            <li><a href="{% url 'farmer:reviews' %}" class="sidebar-link"><i class="fa-solid fa-star"></i> Customer Reviews</a></li>
+        </ul>
+    </aside>
+    
+    <!-- Main Dashboard Panel -->
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h2 style="color: var(--primary-deep); font-family: var(--font-heading); font-size: 2rem;">Overview Dashboard</h2>
+                <p style="color: var(--text-muted);">Manage crop listings, monitor orders, and track earnings.</p>
+            </div>
+            <a href="{% url 'farmer:product_add' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> List New Crop</a>
+        </header>
+        
+        <!-- Summary widgets -->
+        <div class="summary-cards">
+            <div class="card-summary">
+                <div class="summary-details">
+                    <h3>Active Crop Listings</h3>
+                    <p>{{ products_count }}</p>
+                </div>
+                <div class="summary-icon primary"><i class="fa-solid fa-seedling"></i></div>
+            </div>
+            
+            <div class="card-summary">
+                <div class="summary-details">
+                    <h3>Incoming Orders</h3>
+                    <p>{{ active_orders_count }}</p>
+                </div>
+                <div class="summary-icon warning"><i class="fa-solid fa-truck-loading"></i></div>
+            </div>
+            
+            <div class="card-summary">
+                <div class="summary-details">
+                    <h3>Total Farm Earnings</h3>
+                    <p>${{ total_earnings }}</p>
+                </div>
+                <div class="summary-icon info"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+        </div>
+        
+        <!-- Recent Orders table -->
+        <h3 style="color: var(--primary-deep); margin-bottom: 1.5rem; font-family: var(--font-heading); font-size: 1.5rem;"><i class="fa-solid fa-clock-rotate-left"></i> Recent Customer Orders</h3>
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                        <th>Order Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.customer.username }}</td>
+                            <td>${{ order.total_price }}</td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                    <span class="badge badge-warning">Pending</span>
+                                {% elif order.status == 'accepted' %}
+                                    <span class="badge badge-info">Accepted</span>
+                                {% elif order.status == 'ready' %}
+                                    <span class="badge badge-info">Ready for Pickup</span>
+                                {% elif order.status == 'shipping' %}
+                                    <span class="badge badge-info">Shipped</span>
+                                {% elif order.status == 'delivered' %}
+                                    <span class="badge badge-success">Delivered</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <a href="{% url 'farmer:orders' %}" class="btn btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">
+                                    View / Manage
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No orders received yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

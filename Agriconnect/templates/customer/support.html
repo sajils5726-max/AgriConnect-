@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Support & Tickets - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 950px; margin: 0 auto;">
+    <h2 class="section-title"><i class="fa-solid fa-headset" style="color: var(--primary-mid);"></i> Support & Feedback</h2>
+    <p class="section-desc" style="margin-bottom: 3rem;">File complaints to Administration, submit feedback, or ask Farmers product queries.</p>
+    
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: start;">
+        
+        <!-- Support Ticket Forms -->
+        <div style="background: white; border-radius: var(--radius-md); padding: 2.5rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid rgba(45, 106, 79, 0.05); padding-bottom: 1rem;">
+                <button onclick="toggleForm('complaint-form', this)" class="btn btn-primary tab-btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">File Complaint</button>
+                <button onclick="toggleForm('query-form', this)" class="btn btn-secondary tab-btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Ask Farmer</button>
+                <button onclick="toggleForm('feedback-form', this)" class="btn btn-secondary tab-btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Submit Feedback</button>
+            </div>
+            
+            <!-- Form 1: Complaint -->
+            <div id="complaint-form" class="support-form-content">
+                <h3 style="color: var(--primary-deep); font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> File a Complaint</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action_type" value="complaint">
+                    <div class="form-group">
+                        <label class="form-label" for="complaint_title">Ticket Subject *</label>
+                        <input type="text" id="complaint_title" name="title" class="form-control" placeholder="e.g. Delayed delivery or rotten produce" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="complaint_desc">Detailed Description *</label>
+                        <textarea id="complaint_desc" name="description" class="form-control" rows="4" placeholder="Describe the issue in detail, referencing order numbers if relevant..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fa-regular fa-paper-plane"></i> File Ticket</button>
+                </form>
+            </div>
+            
+            <!-- Form 2: Ask Farmer -->
+            <div id="query-form" class="support-form-content" style="display: none;">
+                <h3 style="color: var(--primary-deep); font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;"><i class="fa-solid fa-wheat-awn"></i> Send Farmer Product Query</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action_type" value="query">
+                    <div class="form-group">
+                        <label class="form-label" for="query_product">Select Crop Listing *</label>
+                        <select id="query_product" name="product_id" class="form-control" required>
+                            <option value="">Select a listing...</option>
+                            {% for prod in all_products %}
+                                <option value="{{ prod.id }}">{{ prod.name }} (by {{ prod.farmer.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="query_text">Your Message *</label>
+                        <textarea id="query_text" name="query_text" class="form-control" rows="4" placeholder="Inquire about crop details, custom delivery arrangements, bulk pricing..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fa-regular fa-paper-plane"></i> Send Query</button>
+                </form>
+            </div>
+            
+            <!-- Form 3: General Feedback -->
+            <div id="feedback-form" class="support-form-content" style="display: none;">
+                <h3 style="color: var(--primary-deep); font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;"><i class="fa-solid fa-message"></i> Submit Platform Feedback</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action_type" value="feedback">
+                    <div class="form-group">
+                        <label class="form-label" for="feedback_msg">Message *</label>
+                        <textarea id="feedback_msg" name="message" class="form-control" rows="4" placeholder="Tell us what you like or how we can improve..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fa-regular fa-paper-plane"></i> Send Feedback</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Left: Past Complaints -->
+        <div>
+            <h3 style="color: var(--primary-deep); font-size: 1.5rem; font-family: var(--font-heading); margin-bottom: 1.5rem;"><i class="fa-solid fa-clock-rotate-left"></i> Filed Complaint History</h3>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for ticket in complaints %}
+                    <div style="background: white; border-radius: var(--radius-sm); padding: 1.5rem; border: 1px solid rgba(45, 106, 79, 0.08); box-shadow: var(--shadow-soft);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                            <strong style="color: var(--primary-deep);">{{ ticket.title }}</strong>
+                            {% if ticket.status == 'pending' %}
+                                <span class="badge badge-warning">Pending</span>
+                            {% else %}
+                                <span class="badge badge-success">Resolved</span>
+                            {% endif %}
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--text-dark); margin-bottom: 1rem; border-left: 3px solid #ddd; padding-left: 0.75rem;">
+                            {{ ticket.description }}
+                        </p>
+                        
+                        {% if ticket.status == 'resolved' %}
+                            <div style="background-color: var(--primary-pale); border-radius: var(--radius-sm); padding: 0.75rem 1rem; font-size: 0.85rem; color: var(--primary-deep);">
+                                <i class="fa-solid fa-circle-info"></i> <strong>Admin Resolution:</strong> {{ ticket.resolution_notes }}
+                            </div>
+                        {% endif %}
+                        <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">Submitted on {{ ticket.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                {% empty %}
+                    <div style="text-align: center; color: var(--text-muted); padding: 3rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+                        <p>No complaints filed yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    function toggleForm(formId, btn) {
+        // Hide all forms
+        document.querySelectorAll('.support-form-content').forEach(form => {
+            form.style.display = 'none';
+        });
+        
+        // Show selected form
+        document.getElementById(formId).style.display = 'block';
+        
+        // Update tab buttons styles
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = 'btn btn-secondary tab-btn';
+        });
+        btn.className = 'btn btn-primary tab-btn';
+    }
+</script>
+{% endblock %}

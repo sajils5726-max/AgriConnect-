@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}My Cart - Agri Connect{% endblock %}
+
+{% block content %}
+<div class="section" style="max-width: 900px; margin: 0 auto;">
+    <h2 class="section-title"><i class="fa-solid fa-cart-shopping" style="color: var(--primary-mid);"></i> Your Shopping Cart</h2>
+    <p class="section-desc" style="margin-bottom: 3rem;">Review selected crops and adjust purchase quantities.</p>
+    
+    {% if cart_items %}
+        <div style="background: white; border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05); margin-bottom: 2.5rem;">
+            <table class="custom-table" style="width:100%; border-collapse:collapse; margin-bottom: 2rem;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(45, 106, 79, 0.1);">
+                        <th style="padding: 1rem; text-align: left;">Product</th>
+                        <th style="padding: 1rem; text-align: center;">Price</th>
+                        <th style="padding: 1rem; text-align: center;">Quantity</th>
+                        <th style="padding: 1rem; text-align: right;">Total</th>
+                        <th style="padding: 1rem; text-align: center;">Remove</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                        <tr style="border-bottom: 1px solid rgba(0, 0, 0, 0.05);">
+                            <td style="padding: 1.5rem 1rem; display: flex; align-items: center; gap: 1rem;">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width: 60px; height: 60px; border-radius: var(--radius-sm); object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 60px; height: 60px; border-radius: var(--radius-sm); background: var(--primary-pale); color: var(--primary-mid); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                        <i class="fa-solid fa-leaf"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h4 style="color: var(--primary-deep); font-weight: 700; margin-bottom: 0.25rem;">{{ item.product.name }}</h4>
+                                    <span style="font-size: 0.85rem; color: var(--text-muted);">Farmer: <strong>{{ item.product.farmer.username }}</strong></span>
+                                </div>
+                            </td>
+                            <td style="padding: 1.5rem 1rem; text-align: center; font-weight: 500;">
+                                ${{ item.product.price }} / {{ item.product.unit }}
+                            </td>
+                            <td style="padding: 1.5rem 1rem; text-align: center;">
+                                <div style="display: inline-flex; align-items: center; border: 1px solid rgba(45, 106, 79, 0.2); border-radius: var(--radius-sm); overflow: hidden;">
+                                    <a href="{% url 'coustomer:update_cart' item.id 'decrease' %}" class="btn" style="padding: 0.4rem 0.8rem; border-radius: 0; background-color: #f8fbf8; color: var(--primary-deep);"><i class="fa-solid fa-minus"></i></a>
+                                    <span style="padding: 0 1rem; font-weight: 700; color: var(--primary-deep);">{{ item.quantity }}</span>
+                                    <a href="{% url 'coustomer:update_cart' item.id 'increase' %}" class="btn" style="padding: 0.4rem 0.8rem; border-radius: 0; background-color: #f8fbf8; color: var(--primary-deep);"><i class="fa-solid fa-plus"></i></a>
+                                </div>
+                            </td>
+                            <td style="padding: 1.5rem 1rem; text-align: right; font-weight: 700; color: var(--primary-mid); font-size: 1.1rem;">
+                                ${{ item.total_price }}
+                            </td>
+                            <td style="padding: 1.5rem 1rem; text-align: center;">
+                                <a href="{% url 'coustomer:remove_from_cart' item.id %}" style="color: #ef4444; font-size: 1.2rem; transition: var(--transition-smooth);"><i class="fa-regular fa-trash-can"></i></a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <span style="color: var(--text-muted); font-size: 1.1rem;">Grand Total:</span>
+                    <h3 style="font-size: 2rem; color: var(--primary-deep); font-weight: 800; margin-top: 0.25rem;">${{ total }}</h3>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="{% url 'guest:browse' %}" class="btn btn-secondary"><i class="fa-solid fa-store"></i> Continue Shopping</a>
+                    <a href="{% url 'coustomer:checkout' %}" class="btn btn-primary" style="padding: 0.85rem 2rem;"><i class="fa-solid fa-cash-register"></i> Proceed to Checkout</a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div style="text-align: center; color: var(--text-muted); padding: 5rem 2rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 106, 79, 0.05);">
+            <i class="fa-solid fa-cart-shopping" style="font-size: 5rem; margin-bottom: 2rem; color: rgba(45, 106, 79, 0.1);"></i>
+            <h3 style="color: var(--primary-deep); font-weight: 700; margin-bottom: 0.5rem; font-family: var(--font-heading); font-size: 1.75rem;">Your Cart is Empty</h3>
+            <p style="margin-bottom: 2rem;">Explore the marketplace and add fresh organic crops directly from local farms.</p>
+            <a href="{% url 'guest:browse' %}" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Explore Market</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
